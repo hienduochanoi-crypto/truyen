@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="google-site-verification" content="pOBBr_KrXOOnQmw4iJ5-PslZ6llp8_PBxIVb47jgiVo" />
+    <meta name="description" content="Đọc truyện tranh văn hóa, lễ hội, truyền thuyết và làng nghề." />
+    <title>Truyện Tranh Văn Hóa</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+                    colors: {
+                        cream: '#FFFDF8',
+                        paper: '#FFFFFF',
+                        night: '#131720',
+                        nightCard: '#1C2230',
+                        nightLine: '#2D364B',
+                        wood: '#3D312A',
+                        woodSoft: '#7A6A5E',
+                        nightSoft: '#A3B0C9',
+                        lineSoft: '#E8DEC8',
+                        mint: '#2E9E8B',
+                        sakura: '#E57A9E'
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        #turtle-bg-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+            transition: opacity 0.25s ease, filter 0.25s ease;
+        }
+        .nav-tab.active {
+            background: #2E9E8B;
+            color: #FFFFFF;
+            border-color: #2E9E8B;
+        }
+    </style>
+</head>
+<body class="bg-cream dark:bg-night text-wood dark:text-slate-100 min-h-screen flex flex-col relative">
+    <div id="turtle-bg-layer"></div>
+    <div id="storage-warning-banner" class="hidden relative z-30 bg-amber-100 text-amber-900 border-b border-amber-300 px-4 py-2 text-xs text-center font-semibold"></div>
+    <header class="sticky top-0 z-20 bg-paper/90 dark:bg-nightCard/90 backdrop-blur border-b border-lineSoft dark:border-nightLine">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <button type="button" onclick="navigateTo('home')" class="flex items-center gap-2 text-left">
+                    <span class="text-2xl">🐢</span>
+                    <div>
+                        <div class="font-extrabold text-base sm:text-lg leading-tight">Truyện Tranh Văn Hóa</div>
+                        <div class="text-[11px] text-woodSoft dark:text-nightSoft">Di sản • Lễ hội • Chuyện kể</div>
+                    </div>
+                </button>
+            </div>
+        </div>
+    </header>
+    <main class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+        <p class="text-sm text-woodSoft dark:text-nightSoft">File đã sẵn sàng để chèn thẻ xác minh Google và deploy lại lên Netlify.</p>
+    </main>
+</body>
+</html>
