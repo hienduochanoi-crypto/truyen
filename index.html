@@ -1,41 +1,1757 @@
-🐢
-Truyện Tranh Văn Hóa
-Di sản • Lễ hội • Chuyện kể
-Tìm truyện văn hóa, tác giả, thể loại...
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Truyện Tranh Văn Hóa</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+                    colors: {
+                        cream: '#FFFDF8',
+                        paper: '#FFFFFF',
+                        night: '#131720',
+                        nightCard: '#1C2230',
+                        nightLine: '#2D364B',
+                        wood: '#3D312A',
+                        woodSoft: '#7A6A5E',
+                        nightSoft: '#A3B0C9',
+                        lineSoft: '#E8DEC8',
+                        mint: '#2E9E8B',
+                        sakura: '#E57A9E'
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        /* Lớp nền rùa chibi tùy chỉnh */
+        #turtle-bg-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+            transition: opacity 0.25s ease, filter 0.25s ease;
+        }
+        .nav-tab.active {
+            background: #2E9E8B;
+            color: #FFFFFF;
+            border-color: #2E9E8B;
+        }
+    </style>
+</head>
+<body class="bg-cream dark:bg-night text-wood dark:text-slate-100 min-h-screen flex flex-col relative">
+    <!-- Lớp nền rùa chibi -->
+    <div id="turtle-bg-layer"></div>
 
-🇻🇳 VI
-🌓
-👤 Tài khoản
-🔒 Quản trị
-🏠 Trang chủ
-🔥 HOT
-💖 Theo dõi
-🕒 Lịch sử
-🏆 Xếp hạng
-Tất cả
-Lễ hội
-Dân gian
-Làng nghề
-📚 Truyện Văn Hóa Mới Nhất
-0 bộ truyện
-Chưa có truyện nào phù hợp.
-🗳️ Bình chọn của tháng
-2026-12
-Chưa có truyện để bình chọn.
+    <!-- Banner cảnh báo khi IndexedDB fallback -->
+    <div id="storage-warning-banner" class="hidden relative z-30 bg-amber-100 text-amber-900 border-b border-amber-300 px-4 py-2 text-xs text-center font-semibold"></div>
 
-🏆 Bảng xếp hạng
-Chưa có dữ liệu.
+    <!-- Header -->
+    <header class="sticky top-0 z-20 bg-paper/90 dark:bg-nightCard/90 backdrop-blur border-b border-lineSoft dark:border-nightLine">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <button type="button" onclick="navigateTo('home')" class="flex items-center gap-2 text-left">
+                    <span class="text-2xl">🐢</span>
+                    <div>
+                        <div class="font-extrabold text-base sm:text-lg leading-tight">Truyện Tranh Văn Hóa</div>
+                        <div class="text-[11px] text-woodSoft dark:text-nightSoft">Di sản • Lễ hội • Chuyện kể</div>
+                    </div>
+                </button>
+            </div>
 
-🕒 Lịch sử đọc gần đây
-Chưa có lịch sử đọc.
+            <div class="flex-1 min-w-[200px] max-w-md">
+                <input id="search-input" type="search" oninput="handleSearch(this.value)" placeholder="Tìm truyện văn hóa, tác giả, thể loại..."
+                    class="w-full px-3.5 py-2 rounded-xl bg-cream dark:bg-night border border-lineSoft dark:border-nightLine text-sm focus:outline-none focus:ring-2 focus:ring-mint/50" />
+            </div>
 
-🐢 Truyện Tranh Văn Hóa
-Không gian kể chuyện tranh về văn hóa, lễ hội, làng nghề và truyền thuyết. Mọi dữ liệu được lưu cục bộ trên trình duyệt của bạn.
+            <div class="flex flex-wrap items-center gap-2">
+                <select id="lang-select" onchange="setLanguage(this.value)" title="Ngôn ngữ giao diện"
+                    class="px-2.5 py-2 rounded-xl bg-cream dark:bg-night border border-lineSoft dark:border-nightLine text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-mint/50">
+                    <option value="vi">🇻🇳 VI</option>
+                    <option value="en">🇺🇸 EN</option>
+                    <option value="ko">🇰🇷 KO</option>
+                    <option value="zh">🇨🇳 ZH</option>
+                </select>
+                <button type="button" onclick="toggleTheme()" class="px-3 py-2 rounded-xl bg-cream dark:bg-night border border-lineSoft dark:border-nightLine text-xs sm:text-sm font-bold hover:border-mint transition">🌓</button>
+                <button type="button" id="auth-header-btn" onclick="openAuthModal()" class="px-3 py-2 rounded-xl bg-cream dark:bg-night border border-lineSoft dark:border-nightLine text-xs sm:text-sm font-bold hover:border-mint transition">👤 Tài khoản</button>
+                <button type="button" data-admin-only="true" onclick="openBgModal()" class="hidden px-3 py-2 rounded-xl bg-cream dark:bg-night border border-lineSoft dark:border-nightLine text-xs sm:text-sm font-bold hover:border-mint transition">🎨 Nền Rùa</button>
+                <button type="button" data-admin-only="true" onclick="openNewComicModal()" class="hidden px-3.5 py-2 rounded-xl bg-mint text-white text-xs sm:text-sm font-bold hover:brightness-105 transition">+ Đăng truyện</button>
+                <button type="button" id="admin-toggle-btn" onclick="openAdminModal()" class="px-3 py-2 rounded-xl bg-wood/10 dark:bg-white/10 border border-lineSoft dark:border-nightLine text-xs sm:text-sm font-bold hover:border-mint transition whitespace-nowrap">🔒 Quản trị</button>
+            </div>
+        </div>
 
-🔗 Sao chép link
-🌐 Kết nối mạng xã hội
-Chưa gắn liên kết mạng xã hội.
-📌 Thông tin & Miễn trừ trách nhiệm
-Bản quyền thuộc về tác giả & cộng đồng đóng góp. Nội dung mang tính giải trí và chia sẻ văn hóa.
+        <!-- Thanh điều hướng & thể loại -->
+        <div class="max-w-7xl mx-auto px-4 pb-2.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" data-nav="all" onclick="setNavTab('all')" class="nav-tab px-3 py-1.5 rounded-xl border border-lineSoft dark:border-nightLine text-xs font-bold">🏠 Trang chủ</button>
+                <button type="button" data-nav="hot" onclick="setNavTab('hot')" class="nav-tab px-3 py-1.5 rounded-xl border border-lineSoft dark:border-nightLine text-xs font-bold">🔥 HOT</button>
+                <button type="button" data-nav="following" onclick="setNavTab('following')" class="nav-tab px-3 py-1.5 rounded-xl border border-lineSoft dark:border-nightLine text-xs font-bold">💖 Theo dõi</button>
+                <button type="button" data-nav="history" onclick="setNavTab('history')" class="nav-tab px-3 py-1.5 rounded-xl border border-lineSoft dark:border-nightLine text-xs font-bold">🕒 Lịch sử</button>
+                <button type="button" data-nav="ranking" onclick="setNavTab('ranking')" class="nav-tab px-3 py-1.5 rounded-xl border border-lineSoft dark:border-nightLine text-xs font-bold">🏆 Xếp hạng</button>
+                <button type="button" data-nav="hidden" data-admin-only="true" onclick="setNavTab('hidden')" class="nav-tab hidden px-3 py-1.5 rounded-xl border border-lineSoft dark:border-nightLine text-xs font-bold">🙈 Đã ẩn</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                <button type="button" onclick="setCategoryFilter('')" class="px-2.5 py-1 rounded-lg bg-cream dark:bg-night border border-lineSoft dark:border-nightLine font-semibold">Tất cả</button>
+                <button type="button" onclick="setCategoryFilter('Phong tục & Lễ hội')" class="px-2.5 py-1 rounded-lg bg-cream dark:bg-night border border-lineSoft dark:border-nightLine font-semibold">Lễ hội</button>
+                <button type="button" onclick="setCategoryFilter('Truyền thuyết & Dân gian')" class="px-2.5 py-1 rounded-lg bg-cream dark:bg-night border border-lineSoft dark:border-nightLine font-semibold">Dân gian</button>
+                <button type="button" onclick="setCategoryFilter('Làng nghề & Ẩm thực')" class="px-2.5 py-1 rounded-lg bg-cream dark:bg-night border border-lineSoft dark:border-nightLine font-semibold">Làng nghề</button>
+            </div>
+        </div>
+    </header>
 
-Liên hệ quản trị qua các kênh mạng xã hội bên cạnh.
+    <!-- Nội dung chính -->
+    <main class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 py-6 space-y-8">
+        <!-- VIEW: TRANG CHỦ -->
+        <section id="view-home" class="space-y-8">
+            <div id="featured-section" class="hidden space-y-3">
+                <h2 class="text-base font-extrabold">✨ Tiêu điểm tuần này</h2>
+                <div id="featured-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3"></div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-8 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h1 id="home-section-title" class="text-xl font-extrabold">📚 Truyện Văn Hóa Mới Nhất</h1>
+                        <span id="comics-count-label" class="text-xs text-woodSoft dark:text-nightSoft font-semibold">0 bộ truyện</span>
+                    </div>
+                    <div id="comics-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4"></div>
+                </div>
+
+                <aside class="lg:col-span-4 space-y-5">
+                    <!-- Bình chọn truyện của tháng -->
+                    <div class="p-4 rounded-2xl bg-paper/95 dark:bg-nightCard/95 border border-lineSoft dark:border-nightLine space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h2 id="poll-section-title" class="font-extrabold text-sm">🗳️ Bình chọn của tháng</h2>
+                            <span id="poll-month-label" class="text-[11px] text-woodSoft dark:text-nightSoft"></span>
+                        </div>
+                        <div id="monthly-poll-list" class="space-y-2"></div>
+                    </div>
+
+                    <!-- Bảng xếp hạng -->
+                    <div class="p-4 rounded-2xl bg-paper/95 dark:bg-nightCard/95 border border-lineSoft dark:border-nightLine space-y-3">
+                        <h2 id="ranking-section-title" class="font-extrabold text-sm">🏆 Bảng xếp hạng</h2>
+                        <div id="ranking-list" class="space-y-2"></div>
+                    </div>
+
+                    <!-- Lịch sử đọc -->
+                    <div class="p-4 rounded-2xl bg-paper/95 dark:bg-nightCard/95 border border-lineSoft dark:border-nightLine space-y-3">
+                        <h2 class="font-extrabold text-sm">🕒 Lịch sử đọc gần đây</h2>
+                        <div id="home-history-list" class="space-y-2"></div>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        <!-- VIEW: CHI TIẾT TRUYỆN -->
+        <section id="view-detail" class="hidden space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <button type="button" onclick="navigateTo('home')" class="px-3.5 py-2 rounded-xl bg-paper dark:bg-nightCard border border-lineSoft dark:border-nightLine text-sm font-bold">← Quay lại</button>
+                <div data-admin-only="true" class="hidden flex flex-wrap gap-2">
+                    <button type="button" onclick="openNewChapterModal()" class="px-3.5 py-2 rounded-xl bg-mint text-white text-sm font-bold">+ Thêm chương mới</button>
+                    <button type="button" id="toggle-hide-btn" onclick="toggleHideCurrentComic()" class="px-3.5 py-2 rounded-xl bg-amber-100 text-amber-900 text-sm font-bold">🙈 Ẩn truyện</button>
+                    <button type="button" onclick="deleteCurrentComic()" class="px-3.5 py-2 rounded-xl bg-rose-100 text-rose-800 text-sm font-bold">🗑️ Xóa truyện</button>
+                </div>
+            </div>
+
+            <div id="detail-hero" class="p-5 rounded-3xl bg-paper/95 dark:bg-nightCard/95 border border-lineSoft dark:border-nightLine"></div>
+
+            <div class="p-5 rounded-3xl bg-paper/95 dark:bg-nightCard/95 border border-lineSoft dark:border-nightLine space-y-3">
+                <h2 class="font-extrabold text-base">📖 Danh sách chương</h2>
+                <div id="chapters-list" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5"></div>
+            </div>
+
+            <div class="p-5 rounded-3xl bg-paper/95 dark:bg-nightCard/95 border border-lineSoft dark:border-nightLine space-y-4">
+                <h2 class="font-extrabold text-base">💬 Bình luận truyện</h2>
+                <form onsubmit="submitComicComment(event)" class="flex flex-col sm:flex-row gap-2">
+                    <input id="comic-comment-author" type="text" placeholder="Tên hiển thị..." class="sm:w-48 px-3 py-2 rounded-xl bg-cream dark:bg-night border border-lineSoft dark:border-nightLine text-sm" />
+                    <input id="comic-comment-input" type="text" required placeholder="Viết cảm nhận của bạn..." class="flex-1 px-3 py-2 rounded-xl bg-cream dark:bg-night border border-lineSoft dark:border-nightLine text-sm" />
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-mint text-white font-bold text-sm">Gửi</button>
+                </form>
+                <div id="comic-comments-list" class="space-y-2.5"></div>
+            </div>
+        </section>
+
+        <!-- VIEW: TRÌNH ĐỌC -->
+        <section id="view-reader" class="hidden space-y-5">
+            <div class="sticky top-20 z-10 p-3 rounded-2xl bg-paper/95 dark:bg-nightCard/95 backdrop-blur border border-lineSoft dark:border-nightLine flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="navigateTo('detail')" class="px-3 py-1.5 rounded-xl bg-cream dark:bg-night border border-lineSoft dark:border-nightLine text-xs font-bold">← Chi tiết</button>
+                    <select id="reader-chapter-select" onchange="openReader(parseInt(this.value, 10))" class="px-3 py-1.5 rounded-xl bg-cream dark:bg-night border border-lineSoft dark:border-nightLine text-xs font-bold"></select>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" id="reader-audio-btn" onclick="toggleReaderAudio()" class="hidden px-3 py-1.5 rounded-xl bg-mint/15 text-mint border border-mint/30 text-xs font-bold">
+                        <span id="reader-audio-icon">🎵</span> <span id="reader-audio-label">Bật nhạc</span>
+                    </button>
+                    <input id="reader-audio-volume" type="range" min="0" max="1" step="0.05" value="0.6" oninput="setReaderAudioVolume(this.value)" class="hidden w-20 accent-mint" />
+                    <label class="px-3 py-1.5 rounded-xl bg-cream dark:bg-night border border-lineSoft dark:border-nightLine text-xs font-bold cursor-pointer hover:border-mint">
+                        🎧 Nhạc của tôi
+                        <input type="file" accept="audio/*" onchange="handleCustomReaderAudio(event)" class="hidden" />
+                    </label>
+                    <button type="button" id="reader-custom-audio-clear" onclick="clearCustomReaderAudio()" class="hidden px-2 py-1.5 rounded-xl bg-rose-100 text-rose-800 text-xs font-bold" title="Quay lại nhạc tác giả">✕</button>
+                </div>
+            </div>
+
+            <div id="reader-pages" class="max-w-3xl mx-auto space-y-2"></div>
+
+            <div class="max-w-3xl mx-auto flex items-center justify-between gap-3">
+                <button type="button" onclick="prevChapter()" class="px-4 py-2.5 rounded-xl bg-paper dark:bg-nightCard border border-lineSoft dark:border-nightLine text-sm font-bold">← Chương trước</button>
+                <button type="button" onclick="nextChapter()" class="px-4 py-2.5 rounded-xl bg-mint text-white text-sm font-bold">Chương sau →</button>
+            </div>
+
+            <!-- Thẻ khám phá văn hóa sau khi đọc xong chương -->
+            <div id="reader-culture-cta" class="max-w-3xl mx-auto p-5 rounded-3xl bg-gradient-to-br from-mint/15 via-paper/95 to-sakura/15 dark:from-mint/15 dark:via-nightCard/95 dark:to-sakura/10 border border-mint/40 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="text-xs font-extrabold uppercase tracking-wide text-mint">🌿 Đọc xong chương — Khám phá văn hóa</div>
+                    <button type="button" data-admin-only="true" onclick="openChapterCultureModal()" class="hidden px-3 py-1 rounded-xl bg-paper dark:bg-night border border-lineSoft dark:border-nightLine text-xs font-bold hover:border-mint">✏️ Gắn link văn hóa chương</button>
+                </div>
+                <div id="reader-culture-content" class="space-y-2"></div>
+            </div>
+
+            <div class="max-w-3xl mx-auto p-5 rounded-3xl bg-paper/95 dark:bg-nightCard/95 border border-lineSoft dark:border-nightLine space-y-4">
+                <h2 class="font-extrabold text-base">💬 Bình luận chương</h2>
+                <form onsubmit="submitChapterComment(event)" class="flex flex-col sm:flex-row gap-2">
+                    <input id="chapter-comment-author" type="text" placeholder="Tên hiển thị..." class="sm:w-48 px-3 py-2 rounded-xl bg-cream dark:bg-night border border-lineSoft dark:border-nightLine text-sm" />
+                    <input id="chapter-comment-input" type="text" required placeholder="Bình luận về chương này..." class="flex-1 px-3 py-2 rounded-xl bg-cream dark:bg-night border border-lineSoft dark:border-nightLine text-sm" />
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-mint text-white font-bold text-sm">Gửi</button>
+                </form>
+                <div id="chapter-comments-list" class="space-y-2.5"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer & Mạng xã hội -->
+    <footer class="relative z-10 mt-12 bg-paper/95 dark:bg-nightCard/95 border-t border-lineSoft dark:border-nightLine">
+        <div class="max-w-7xl mx-auto px-4 py-8 grid grid-cols-1 md:grid-cols-3 gap-6 text-sm">
+            <div class="space-y-2">
+                <div class="font-extrabold text-base">🐢 Truyện Tranh Văn Hóa</div>
+                <p class="text-xs text-woodSoft dark:text-nightSoft leading-relaxed">
+                    Không gian kể chuyện tranh về văn hóa, lễ hội, làng nghề và truyền thuyết. Mọi dữ liệu được lưu cục bộ trên trình duyệt của bạn.
+                </p>
+                <div class="flex flex-wrap gap-2 pt-1">
+                    <button type="button" onclick="copySiteLink()" class="px-3 py-1.5 rounded-xl bg-cream dark:bg-night border border-lineSoft dark:border-nightLine text-xs font-bold">🔗 Sao chép link</button>
+                    <button type="button" data-admin-only="true" onclick="exportBackupJSON()" class="hidden px-3 py-1.5 rounded-xl bg-cream dark:bg-night border border-lineSoft dark:border-nightLine text-xs font-bold">⬇️ Sao lưu JSON</button>
+                    <label data-admin-only="true" class="hidden px-3 py-1.5 rounded-xl bg-cream dark:bg-night border border-lineSoft dark:border-nightLine text-xs font-bold cursor-pointer">
+                        ⬆️ Khôi phục JSON
+                        <input type="file" accept="application/json" onchange="importBackupJSON(event)" class="hidden" />
+                    </label>
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                    <div class="font-extrabold text-sm">🌐 Kết nối mạng xã hội</div>
+                    <button type="button" data-admin-only="true" onclick="openSocialModal()" class="hidden text-xs font-bold text-mint hover:underline">✏️ Sửa link MXH</button>
+                </div>
+                <div id="social-links-container" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <div class="space-y-2 text-xs text-woodSoft dark:text-nightSoft">
+                <div class="font-extrabold text-sm text-wood dark:text-slate-100">📌 Thông tin & Miễn trừ trách nhiệm</div>
+                <p>Bản quyền thuộc về tác giả & cộng đồng đóng góp. Nội dung mang tính giải trí và chia sẻ văn hóa.</p>
+                <p>Liên hệ quản trị qua các kênh mạng xã hội bên cạnh.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Toast -->
+    <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-2xl bg-wood text-white text-xs sm:text-sm font-bold shadow-lg"></div>
+
+    <!-- Modal: Đăng truyện mới -->
+    <div id="modal-new-comic" class="hidden fixed inset-0 z-40 bg-black/50 flex items-center justify-center p-4">
+        <div class="w-full max-w-lg rounded-3xl bg-paper dark:bg-nightCard border border-lineSoft dark:border-nightLine p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between">
+                <h3 class="font-extrabold text-base">📚 Đăng bộ truyện mới</h3>
+                <button type="button" onclick="closeModal('modal-new-comic')" class="text-sm font-bold">✕</button>
+            </div>
+            <form onsubmit="submitNewComic(event)" class="space-y-3 text-sm">
+                <input id="nc-title" type="text" required placeholder="Tên bộ truyện..." class="w-full px-3 py-2 rounded-xl bg-cream dark:bg-night border border-lineSoft dark:border-nightLine" />
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <input id="nc-author" type="text" placeholder="Tác giả..." class="w-full px-3 py-2 rounded-xl bg-cream dark:bg-night border border-lineSoft dark:border-nightLine" />
+                    <select id="nc-category" class="w-full px-3 py-2 rounded-xl bg-cream dark:bg-night border border-lineSoft dark:border-nightLine">
+                        <option value="Phong tục & Lễ hội">Phong tục & Lễ hội</option>
+                        <option value="Truyền thuyết & Dân gian">Truyền thuyết & Dân gian</option>
+                        <option value="Làng nghề & Ẩm thực">Làng nghề & Ẩm thực</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <select id="nc-status" class="w-full px-3 py-2 rounded-xl bg-cream dark:bg-night border border-lineSoft dark:border-nightLine">
+                        <option value="Đang ra">Đang ra</option>
+                        <option value="Hoàn thành">Hoàn thành</option>
+                    </select>
+                    <select id="nc-format" class="w-full px-3 py-2 rounded-xl bg-cream dark:bg-night border border-lineSoft dark:border-nightLine">
+                        <option value="webtoon">Webtoon (cuộn dọc)</option>
+                        <option value="manga">Trang truyện</option>
+                    </select>
+                </div>
+                <textarea id="nc-summary" rows="3" placeholder="Giới thiệu ngắn gọn về văn hóa, bối cảnh hoặc nhân vật..." class="w-full px-3 py-2 rounded-xl bg-cream dark:bg-night border border-lineSoft dark:border-nightLine"></textarea>
+                <div class="space-y-1.5">
+                    <label class="text-xs font-bold">Ảnh bìa</label>
+                    <input id="nc-cover-input" type="file" accept="image/*" onchange="handleCoverSelect(event)" class="text-xs" />
+                    <div id="nc-cover-preview" class="h-32 rounded-2xl bg-cream dark:bg-night border border-lineSoft dark:border-nightLine flex items-center justify-center text-xs text-woodSoft overflow-hidden">Chưa có ảnh bìa</div>
+                </div>
+                <div class="space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <label class="text-xs font-bold">Nhạc nền chủ đề cho bộ truyện (tùy chọn)</label>
+                        <button type="button" id="nc-series-audio-clear" onclick="clearTempSeriesAudio()" class="hidden text-xs text-rose-600 font-bold">Xóa nhạc</button>
+                    </div>
+                    <input id="nc-series-audio-input" type="file" accept="audio/*" onchange="handleSeriesAudioSelect(event)" class="text-xs" />
+                    <div id="nc-series-audio-name" class="text-xs text-woodSoft dark:text-nightSoft">Dùng khi chương không có nhạc riêng</div>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('modal-new-comic')" class="px-4 py-2 rounded-xl border border-lineSoft dark:border-nightLine font-bold">Hủy</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-mint text-white font-bold">Lưu truyện</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Thêm chương mới -->
+    <div id="modal-new-chapter" class="hidden fixed inset-0 z-40 bg-black/50 flex items-center justify-center p-4">
+        <div class="w-full max-w-lg rounded-3xl bg-paper dark:bg-nightCard border border-lineSoft dark:border-nightLine p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between">
+                <h3 class="font-extrabold text-base">➕ Thêm chương mới</h3>
+                <button type="button" onclick="closeModal('modal-new-chapter')" class="text-sm font-bold">✕</button>
+            </div>
+            <form onsubmit="submitNewChapter(event)" class="space-y-3 text-sm">
+                <input id="ch-title" type="text" required placeholder="Tên chương (vd: Chương 1 - Đêm hội đèn lồng)..." class="w-full px-3 py-2 rounded-xl bg-cream dark:bg-night border border-lineSoft dark:border-nightLine" />
+                <div class="space-y-1">
+                    <label class="text-xs font-bold">Trang truyện (chọn nhiều ảnh)</label>
+                    <input id="ch-pages-input" type="file" accept="image/*" multiple required onchange="handleChapterPagesSelect(event)" class="text-xs" />
+                    <div id="ch-pages-preview" class="text-xs text-woodSoft dark:text-nightSoft">Chưa chọn trang nào</div>
+                </div>
+                <div class="space-y-1">
+                    <label class="text-xs font-bold">Nhạc nền riêng cho chương (tùy chọn)</label>
+                    <input id="ch-audio-input" type="file" accept="audio/*" onchange="handleChapterAudioSelect(event)" class="text-xs" />
+                    <div id="ch-audio-name" class="text-xs text-woodSoft dark:text-nightSoft">Nếu bỏ trống sẽ dùng nhạc chủ đề bộ truyện</div>
+                </div>
+                <div class="p-3 rounded-2xl bg-cream/80 dark:bg-night/80 border border-lineSoft dark:border-nightLine space-y-2">
+                    <div class="text-xs font-bold text-mint">🌿 Liên kết tìm hiểu văn hóa cuối chương (tùy chọn)</div>
+                    <input id="ch-culture-topic" type="text" placeholder="Tên nét văn hóa (vd: Lân Sư Rồng, Gốm Bát Tràng...)" class="w-full px-3 py-2 rounded-xl bg-paper dark:bg-nightCard border border-lineSoft dark:border-nightLine text-xs" />
+                    <input id="ch-culture-url" type="url" placeholder="Link bài viết/video MXH của bạn (https://...)" class="w-full px-3 py-2 rounded-xl bg-paper dark:bg-nightCard border border-lineSoft dark:border-nightLine text-xs" />
+                    <textarea id="ch-culture-note" rows="2" placeholder="Ghi chú ngắn mời độc giả sang MXH tìm hiểu thêm..." class="w-full px-3 py-2 rounded-xl bg-paper dark:bg-nightCard border border-lineSoft dark:border-nightLine text-xs"></textarea>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('modal-new-chapter')" class="px-4 py-2 rounded-xl border border-lineSoft dark:border-nightLine font-bold">Hủy</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-mint text-white font-bold">Đăng chương</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Chỉnh sửa link văn hóa cho chương hiện tại -->
+    <div id="modal-chapter-culture" class="hidden fixed inset-0 z-40 bg-black/50 flex items-center justify-center p-4">
+        <div class="w-full max-w-md rounded-3xl bg-paper dark:bg-nightCard border border-lineSoft dark:border-nightLine p-5 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-extrabold text-base">🌿 Link văn hóa cuối chương</h3>
+                <button type="button" onclick="closeModal('modal-chapter-culture')" class="text-sm font-bold">✕</button>
+            </div>
+            <form onsubmit="saveChapterCulture(event)" class="space-y-2.5 text-sm">
+                <input id="edit-ch-culture-topic" type="text" placeholder="Tên nét văn hóa..." class="w-full px-3 py-2 rounded-xl bg-cream dark:bg-night border border-lineSoft dark:border-nightLine" />
+                <input id="edit-ch-culture-url" type="url" placeholder="Link MXH / bài giải thích (https://...)" class="w-full px-3 py-2 rounded-xl bg-cream dark:bg-night border border-lineSoft dark:border-nightLine" />
+                <textarea id="edit-ch-culture-note" rows="3" placeholder="Lời mời độc giả tìm hiểu thêm..." class="w-full px-3 py-2 rounded-xl bg-cream dark:bg-night border border-lineSoft dark:border-nightLine"></textarea>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('modal-chapter-culture')" class="px-4 py-2 rounded-xl border border-lineSoft dark:border-nightLine font-bold">Hủy</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-mint text-white font-bold">Lưu</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Tùy chỉnh nền Rùa -->
+    <div id="modal-bg" class="hidden fixed inset-0 z-40 bg-black/50 flex items-center justify-center p-4">
+        <div class="w-full max-w-lg rounded-3xl bg-paper dark:bg-nightCard border border-lineSoft dark:border-nightLine p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between">
+                <h3 class="font-extrabold text-base">🎨 Tùy chỉnh nền Rùa</h3>
+                <button type="button" onclick="closeModal('modal-bg')" class="text-sm font-bold">✕</button>
+            </div>
+            <div class="space-y-3 text-sm">
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="text-xs font-bold">Chế độ nền</label>
+                        <select id="bg-mode" onchange="updateBgSettings()" class="w-full mt-1 px-3 py-2 rounded-xl bg-cream dark:bg-night border border-lineSoft dark:border-nightLine">
+                            <option value="scrapbook">Scrapbook Rùa</option>
+                            <option value="tile">Phủ 1 ảnh lặp đều</option>
+                            <option value="corner">Sticker góc</option>
+                            <option value="off">Tắt nền</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-xs font-bold">Màu nền</label>
+                        <input id="bg-color" type="color" value="#FFFDF8" onchange="updateBgSettings()" class="w-full mt-1 h-10 rounded-xl bg-cream dark:bg-night border border-lineSoft dark:border-nightLine" />
+                    </div>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                    <div>
+                        <label class="text-xs font-bold">Mật độ cột</label>
+                        <input id="bg-density" type="range" min="3" max="10" value="6" oninput="updateBgSettings()" class="w-full accent-mint" />
+                    </div>
+                    <div>
+                        <label class="text-xs font-bold">Độ rõ</label>
+                        <input id="bg-opacity" type="range" min="0.05" max="0.6" step="0.05" value="0.22" oninput="updateBgSettings()" class="w-full accent-mint" />
+                    </div>
+                    <div>
+                        <label class="text-xs font-bold">Làm mờ (px)</label>
+                        <input id="bg-blur" type="range" min="0" max="8" step="0.5" value="0" oninput="updateBgSettings()" class="w-full accent-mint" />
+                    </div>
+                </div>
+                <div class="space-y-1.5">
+                    <label class="text-xs font-bold">Chọn nhanh mẫu rùa mặc định</label>
+                    <div id="bg-preset-picker" class="flex flex-wrap gap-1.5"></div>
+                </div>
+                <div id="bg-dropzone" ondragover="event.preventDefault()" ondrop="handleBgDrop(event)" class="p-4 rounded-2xl border-2 border-dashed border-lineSoft dark:border-nightLine text-center space-y-2">
+                    <div class="text-xs font-semibold">Kéo-thả hoặc tải ảnh nền riêng theo ý thích</div>
+                    <input type="file" accept="image/*" multiple onchange="handleCustomBgUpload(event)" class="text-xs" />
+                </div>
+                <div id="bg-custom-gallery" class="grid grid-cols-3 gap-2"></div>
+                <div class="flex justify-between pt-2">
+                    <button type="button" onclick="resetBgSettings()" class="px-3 py-2 rounded-xl border border-lineSoft dark:border-nightLine text-xs font-bold">Đặt lại mặc định</button>
+                    <button type="button" onclick="closeModal('modal-bg')" class="px-4 py-2 rounded-xl bg-mint text-white text-xs font-bold">Xong</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Mạng xã hội -->
+    <div id="modal-social" class="hidden fixed inset-0 z-40 bg-black/50 flex items-center justify-center p-4">
+        <div class="w-full max-w-md rounded-3xl bg-paper dark:bg-nightCard border border-lineSoft dark:border-nightLine p-5 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-extrabold text-base">🌐 Liên kết mạng xã hội</h3>
+                <button type="button" onclick="closeModal('modal-social')" class="text-sm font-bold">✕</button>
+            </div>
+            <form onsubmit="saveSocialLinks(event)" class="space-y-2.5 text-sm">
+                <input id="soc-facebook" type="url" placeholder="Facebook URL (https://...)" class="w-full px-3 py-2 rounded-xl bg-cream dark:bg-night border border-lineSoft dark:border-nightLine" />
+                <input id="soc-tiktok" type="url" placeholder="TikTok URL (https://...)" class="w-full px-3 py-2 rounded-xl bg-cream dark:bg-night border border-lineSoft dark:border-nightLine" />
+                <input id="soc-youtube" type="url" placeholder="YouTube URL (https://...)" class="w-full px-3 py-2 rounded-xl bg-cream dark:bg-night border border-lineSoft dark:border-nightLine" />
+                <input id="soc-instagram" type="url" placeholder="Instagram URL (https://...)" class="w-full px-3 py-2 rounded-xl bg-cream dark:bg-night border border-lineSoft dark:border-nightLine" />
+                <input id="soc-discord" type="url" placeholder="Discord URL (https://...)" class="w-full px-3 py-2 rounded-xl bg-cream dark:bg-night border border-lineSoft dark:border-nightLine" />
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('modal-social')" class="px-4 py-2 rounded-xl border border-lineSoft dark:border-nightLine font-bold">Hủy</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-mint text-white font-bold">Lưu</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Tài khoản độc giả -->
+    <div id="modal-auth" class="hidden fixed inset-0 z-40 bg-black/50 flex items-center justify-center p-4">
+        <div class="w-full max-w-sm rounded-3xl bg-paper dark:bg-nightCard border border-lineSoft dark:border-nightLine p-5 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-extrabold text-base">👤 Tài khoản độc giả</h3>
+                <button type="button" onclick="closeModal('modal-auth')" class="text-sm font-bold">✕</button>
+            </div>
+            <div id="auth-logged-in" class="hidden space-y-3 text-sm">
+                <div class="flex items-center gap-3">
+                    <img id="auth-current-avatar" src="" alt="" class="hidden w-12 h-12 rounded-full object-cover border border-lineSoft dark:border-nightLine shrink-0" />
+                    <div id="auth-current-avatar-fallback" class="w-12 h-12 rounded-full bg-mint/15 text-mint flex items-center justify-center font-extrabold text-base shrink-0">👤</div>
+                    <div>
+                        <p class="text-xs text-woodSoft dark:text-nightSoft">Đang đăng nhập</p>
+                        <strong id="auth-current-name" class="text-base"></strong>
+                    </div>
+                </div>
+                <div class="space-y-1.5">
+                    <label class="block text-xs font-bold">Đổi ảnh đại diện (avatar)</label>
+                    <input id="auth-avatar-input" type="file" accept="image/*" onchange="handleReaderAvatarChange(event)" class="text-xs w-full" />
+                </div>
+                <button type="button" onclick="logoutReader()" class="w-full py-2 rounded-xl bg-rose-100 text-rose-800 font-bold">Đăng xuất</button>
+            </div>
+            <form id="auth-form" onsubmit="submitReaderAuth(event)" class="space-y-3 text-sm">
+                <input id="auth-username" type="text" required placeholder="Tên tài khoản..." class="w-full px-3 py-2 rounded-xl bg-cream dark:bg-night border border-lineSoft dark:border-nightLine" />
+                <div class="space-y-1">
+                    <label class="block text-xs font-bold">Ảnh đại diện (tùy chọn)</label>
+                    <input id="auth-register-avatar-input" type="file" accept="image/*" onchange="handleRegisterAvatarPreview(event)" class="text-xs w-full" />
+                    <div id="auth-register-avatar-preview" class="hidden w-12 h-12 rounded-full overflow-hidden border border-lineSoft dark:border-nightLine">
+                        <img src="" alt="" class="w-full h-full object-cover" />
+                    </div>
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-mint text-white font-bold">Đăng nhập / Tạo tài khoản</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Quản trị Admin PIN -->
+    <div id="modal-admin" class="hidden fixed inset-0 z-40 bg-black/50 flex items-center justify-center p-4">
+        <div class="w-full max-w-sm rounded-3xl bg-paper dark:bg-nightCard border border-lineSoft dark:border-nightLine p-5 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-extrabold text-base">🔒 Chế độ Quản trị</h3>
+                <button type="button" onclick="closeModal('modal-admin')" class="text-sm font-bold">✕</button>
+            </div>
+            <div id="admin-unlocked-box" class="hidden space-y-3 text-sm">
+                <p class="text-mint font-bold">Đã mở khóa quyền quản trị.</p>
+                <div class="space-y-1.5">
+                    <label class="text-xs font-bold">Đổi mã PIN mới</label>
+                    <div class="flex gap-2">
+                        <input id="admin-new-pin" type="password" placeholder="4-12 ký tự..." class="flex-1 px-3 py-2 rounded-xl bg-cream dark:bg-night border border-lineSoft dark:border-nightLine" />
+                        <button type="button" onclick="changeAdminPin()" class="px-3 py-2 rounded-xl bg-mint text-white font-bold text-xs">Đổi</button>
+                    </div>
+                </div>
+                <button type="button" onclick="lockAdminMode()" class="w-full py-2 rounded-xl bg-wood text-white font-bold">Khóa lại</button>
+            </div>
+            <form id="admin-login-form" onsubmit="unlockAdminMode(event)" class="space-y-3 text-sm">
+                <p class="text-xs text-woodSoft dark:text-nightSoft">Nhập mã PIN quản trị (mặc định: <code>1234</code>).</p>
+                <input id="admin-pin-input" type="password" required placeholder="Mã PIN..." class="w-full px-3 py-2 rounded-xl bg-cream dark:bg-night border border-lineSoft dark:border-nightLine" />
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-mint text-white font-bold">Mở khóa</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Xác nhận -->
+    <div id="modal-confirm" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+        <div class="w-full max-w-sm rounded-3xl bg-paper dark:bg-nightCard border border-lineSoft dark:border-nightLine p-5 space-y-4">
+            <h3 id="confirm-title" class="font-extrabold text-base">Xác nhận</h3>
+            <p id="confirm-message" class="text-sm text-woodSoft dark:text-nightSoft"></p>
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeModal('modal-confirm')" class="px-4 py-2 rounded-xl border border-lineSoft dark:border-nightLine text-sm font-bold">Hủy</button>
+                <button type="button" id="confirm-ok-btn" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-sm font-bold">Đồng ý</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Lưu trữ an toàn (IndexedDB + fallback bộ nhớ) ---
+        const DB_NAME = 'CultureComicsDB';
+        const DB_VERSION = 1;
+        const STORE_COMICS = 'comics';
+        const STORE_ASSETS = 'assets';
+        const memoryFallback = { comics: new Map(), assets: new Map(), storage: new Map() };
+        let usingMemoryFallback = false;
+        let dbInstance = null;
+
+        function safeStorageGet(key) {
+            try { return localStorage.getItem(key); }
+            catch (_) { return memoryFallback.storage.get(key) || null; }
+        }
+        function safeStorageSet(key, val) {
+            try { localStorage.setItem(key, val); }
+            catch (_) { memoryFallback.storage.set(key, val); }
+        }
+
+        function openDB() {
+            return new Promise((resolve) => {
+                if (dbInstance) return resolve(dbInstance);
+                if (!('indexedDB' in window)) {
+                    usingMemoryFallback = true;
+                    showStorageWarning('Trình duyệt không hỗ trợ IndexedDB, dữ liệu tạm lưu trong phiên.');
+                    return resolve(null);
+                }
+                try {
+                    const req = indexedDB.open(DB_NAME, DB_VERSION);
+                    req.onupgradeneeded = (e) => {
+                        const db = e.target.result;
+                        if (!db.objectStoreNames.contains(STORE_COMICS)) db.createObjectStore(STORE_COMICS, { keyPath: 'id' });
+                        if (!db.objectStoreNames.contains(STORE_ASSETS)) db.createObjectStore(STORE_ASSETS, { keyPath: 'id' });
+                    };
+                    req.onsuccess = () => { dbInstance = req.result; resolve(dbInstance); };
+                    req.onerror = () => {
+                        usingMemoryFallback = true;
+                        showStorageWarning('Không mở được IndexedDB (có thể do chế độ ẩn danh). Đang dùng bộ nhớ tạm.');
+                        resolve(null);
+                    };
+                } catch (_) {
+                    usingMemoryFallback = true;
+                    resolve(null);
+                }
+            });
+        }
+
+        function showStorageWarning(msg) {
+            const el = document.getElementById('storage-warning-banner');
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.remove('hidden');
+        }
+
+        async function getAllComicsFromDB() {
+            const db = await openDB();
+            if (!db) return Array.from(memoryFallback.comics.values());
+            return new Promise((resolve) => {
+                try {
+                    const tx = db.transaction(STORE_COMICS, 'readonly');
+                    const req = tx.objectStore(STORE_COMICS).getAll();
+                    req.onsuccess = () => resolve(req.result || []);
+                    req.onerror = () => resolve(Array.from(memoryFallback.comics.values()));
+                } catch (_) { resolve(Array.from(memoryFallback.comics.values())); }
+            });
+        }
+
+        async function saveComicToDB(comic) {
+            memoryFallback.comics.set(comic.id, comic);
+            const db = await openDB();
+            if (!db) return;
+            return new Promise((resolve) => {
+                try {
+                    const tx = db.transaction(STORE_COMICS, 'readwrite');
+                    tx.objectStore(STORE_COMICS).put(comic);
+                    tx.oncomplete = () => resolve(true);
+                    tx.onerror = () => { showStorageWarning('Bộ nhớ đầy hoặc bị chặn khi lưu truyện.'); resolve(false); };
+                } catch (_) { resolve(false); }
+            });
+        }
+
+        async function deleteComicFromDB(id) {
+            memoryFallback.comics.delete(id);
+            const db = await openDB();
+            if (!db) return;
+            return new Promise((resolve) => {
+                try {
+                    const tx = db.transaction(STORE_COMICS, 'readwrite');
+                    tx.objectStore(STORE_COMICS).delete(id);
+                    tx.oncomplete = () => resolve(true);
+                    tx.onerror = () => resolve(false);
+                } catch (_) { resolve(false); }
+            });
+        }
+
+        async function getAssetsFromDB() {
+            const db = await openDB();
+            if (!db) return Array.from(memoryFallback.assets.values());
+            return new Promise((resolve) => {
+                try {
+                    const tx = db.transaction(STORE_ASSETS, 'readonly');
+                    const req = tx.objectStore(STORE_ASSETS).getAll();
+                    req.onsuccess = () => resolve(req.result || []);
+                    req.onerror = () => resolve(Array.from(memoryFallback.assets.values()));
+                } catch (_) { resolve(Array.from(memoryFallback.assets.values())); }
+            });
+        }
+
+        async function saveAssetToDB(asset) {
+            memoryFallback.assets.set(asset.id, asset);
+            const db = await openDB();
+            if (!db) return;
+            return new Promise((resolve) => {
+                try {
+                    const tx = db.transaction(STORE_ASSETS, 'readwrite');
+                    tx.objectStore(STORE_ASSETS).put(asset);
+                    tx.oncomplete = () => resolve(true);
+                    tx.onerror = () => resolve(false);
+                } catch (_) { resolve(false); }
+            });
+        }
+
+        async function deleteAssetFromDB(id) {
+            memoryFallback.assets.delete(id);
+            const db = await openDB();
+            if (!db) return;
+            return new Promise((resolve) => {
+                try {
+                    const tx = db.transaction(STORE_ASSETS, 'readwrite');
+                    tx.objectStore(STORE_ASSETS).delete(id);
+                    tx.oncomplete = () => resolve(true);
+                    tx.onerror = () => resolve(false);
+                } catch (_) { resolve(false); }
+            });
+        }
+
+        // --- Tiện ích ---
+        function escapeHTML(str) {
+            return String(str || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+        }
+        function formatNumber(n) {
+            const num = Number(n) || 0;
+            if (num >= 1e6) return (num / 1e6).toFixed(1) + 'M';
+            if (num >= 1e3) return (num / 1e3).toFixed(1) + 'K';
+            return String(num);
+        }
+        function formatTime(ts) {
+            if (!ts) return '';
+            try { return new Date(ts).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' }); }
+            catch (_) { return ''; }
+        }
+        function readFileAsDataURL(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = () => reject(new Error('Không thể đọc tệp'));
+                reader.readAsDataURL(file);
+            });
+        }
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(showToast._t);
+            showToast._t = setTimeout(() => el.classList.add('hidden'), 2600);
+        }
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.add('hidden');
+        }
+        let pendingConfirmAction = null;
+        function openConfirm(title, message, onOk) {
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+            pendingConfirmAction = onOk;
+            document.getElementById('confirm-ok-btn').onclick = async () => {
+                closeModal('modal-confirm');
+                if (typeof pendingConfirmAction === 'function') await pendingConfirmAction();
+            };
+            document.getElementById('modal-confirm').classList.remove('hidden');
+        }
+
+        // --- Trạng thái ứng dụng ---
+        let allComics = [];
+        let currentComic = null;
+        let currentChapterIndex = 0;
+        let currentView = 'home';
+        let currentNavTab = 'all';
+        let currentSearchQuery = '';
+        let currentCategoryFilter = '';
+        let tempCoverDataUrl = null;
+        let tempChapterPages = [];
+        let tempSeriesAudio = null;
+        let tempChapterAudio = null;
+
+        // --- Đa ngôn ngữ (VI / EN / KO / ZH) & Dịch ---
+        const I18N = {
+            vi: {
+                searchPlaceholder: 'Tìm truyện văn hóa, tác giả, thể loại...',
+                adminLocked: '🔒 Quản trị', adminUnlocked: '🔓 Admin',
+                bgBtn: '🎨 Nền Rùa', postComic: '+ Đăng truyện', accountBtn: '👤 Tài khoản',
+                navAll: '🏠 Trang chủ', navHot: '🔥 HOT', navFollowing: '💖 Theo dõi', navHistory: '🕒 Lịch sử', navRanking: '🏆 Xếp hạng', navHidden: '🙈 Đã ẩn',
+                homeTitle: '📚 Truyện Văn Hóa Mới Nhất', countSuffix: 'bộ truyện',
+                pollTitle: '🗳️ Bình chọn của tháng', rankTitle: '🏆 Bảng xếp hạng',
+                translateBtn: 'Dịch', noComments: 'Chưa có bình luận nào. Hãy là người đầu tiên!', readerDefault: 'Độc giả',
+                langChanged: 'Đã đổi ngôn ngữ sang Tiếng Việt'
+            },
+            en: {
+                searchPlaceholder: 'Search cultural comics, authors, genres...',
+                adminLocked: '🔒 Admin', adminUnlocked: '🔓 Admin ON',
+                bgBtn: '🎨 Turtle BG', postComic: '+ Post Comic', accountBtn: '👤 Account',
+                navAll: '🏠 Home', navHot: '🔥 HOT', navFollowing: '💖 Following', navHistory: '🕒 History', navRanking: '🏆 Ranking', navHidden: '🙈 Hidden',
+                homeTitle: '📚 Latest Cultural Comics', countSuffix: 'series',
+                pollTitle: '🗳️ Monthly Poll', rankTitle: '🏆 Leaderboard',
+                translateBtn: 'Translate', noComments: 'No comments yet. Be the first!', readerDefault: 'Reader',
+                langChanged: 'Switched language to English'
+            },
+            ko: {
+                searchPlaceholder: '문화 만화, 작가, 장르 검색...',
+                adminLocked: '🔒 관리자', adminUnlocked: '🔓 관리자 활성',
+                bgBtn: '🎨 거북이 배경', postComic: '+ 작품 등록', accountBtn: '👤 계정',
+                navAll: '🏠 홈', navHot: '🔥 인기', navFollowing: '💖 구독', navHistory: '🕒 기록', navRanking: '🏆 랭킹', navHidden: '🙈 숨김',
+                homeTitle: '📚 최신 문화 만화', countSuffix: '작품',
+                pollTitle: '🗳️ 이달의 투표', rankTitle: '🏆 랭킹',
+                translateBtn: '번역', noComments: '아직 댓글이 없습니다. 첫 번째로 남겨보세요!', readerDefault: '독자',
+                langChanged: '한국어로 변경되었습니다'
+            },
+            zh: {
+                searchPlaceholder: '搜索文化漫画、作者、分类...',
+                adminLocked: '🔒 管理', adminUnlocked: '🔓 管理已开',
+                bgBtn: '🎨 龟龟背景', postComic: '+ 发布漫画', accountBtn: '👤 账号',
+                navAll: '🏠 首页', navHot: '🔥 热门', navFollowing: '💖 关注', navHistory: '🕒 历史', navRanking: '🏆 排行', navHidden: '🙈 已隐藏',
+                homeTitle: '📚 最新文化漫画', countSuffix: '部作品',
+                pollTitle: '🗳️ 本月投票', rankTitle: '🏆 排行榜',
+                translateBtn: '翻译', noComments: '暂无评论，快来抢沙发！', readerDefault: '读者',
+                langChanged: '已切换为中文'
+            }
+        };
+        const LANG_TO_GOOGLE = { vi: 'vi', en: 'en', ko: 'ko', zh: 'zh-CN' };
+        let currentLang = safeStorageGet('culture_lang') || 'vi';
+        if (!I18N[currentLang]) currentLang = 'vi';
+        function t(key) { return (I18N[currentLang] && I18N[currentLang][key]) || I18N.vi[key] || key; }
+
+        function applyLanguageUI() {
+            const sel = document.getElementById('lang-select');
+            if (sel) sel.value = currentLang;
+            document.documentElement.lang = currentLang === 'zh' ? 'zh-CN' : currentLang;
+            const search = document.getElementById('search-input');
+            if (search) search.placeholder = t('searchPlaceholder');
+            const bgBtn = document.querySelector('button[onclick="openBgModal()"]');
+            if (bgBtn) bgBtn.textContent = t('bgBtn');
+            const postBtn = document.querySelector('button[onclick="openNewComicModal()"]');
+            if (postBtn) postBtn.textContent = t('postComic');
+            const authBtn = document.getElementById('auth-header-btn');
+            if (authBtn && !getCurrentReader()) authBtn.textContent = t('accountBtn');
+            const homeTitle = document.getElementById('home-section-title');
+            if (homeTitle) homeTitle.textContent = t('homeTitle');
+            const pollTitle = document.getElementById('poll-section-title');
+            if (pollTitle) pollTitle.textContent = t('pollTitle');
+            const rankTitle = document.getElementById('ranking-section-title');
+            if (rankTitle) rankTitle.textContent = t('rankTitle');
+            const navLabels = { all: t('navAll'), hot: t('navHot'), following: t('navFollowing'), history: t('navHistory'), ranking: t('navRanking'), hidden: t('navHidden') };
+            document.querySelectorAll('.nav-tab').forEach((btn) => {
+                const key = btn.dataset.nav;
+                if (navLabels[key]) btn.textContent = navLabels[key];
+            });
+            applyAdminUI();
+        }
+
+        function setLanguage(lang) {
+            if (!I18N[lang]) return;
+            currentLang = lang;
+            safeStorageSet('culture_lang', lang);
+            applyLanguageUI();
+            if (currentView === 'home') renderHome();
+            if (currentView === 'detail' && currentComic) renderDetail();
+            if (currentView === 'reader' && currentComic) renderReader();
+            showToast(t('langChanged'));
+        }
+
+        async function translateText(text, targetLang = currentLang) {
+            const clean = String(text || '').trim();
+            if (!clean) return '';
+            const tl = LANG_TO_GOOGLE[targetLang] || 'vi';
+            try {
+                const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${encodeURIComponent(tl)}&dt=t&q=${encodeURIComponent(clean)}`;
+                const res = await fetch(url);
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const data = await res.json();
+                return (data && Array.isArray(data[0])) ? data[0].map((p) => p[0]).join('') : clean;
+            } catch (_) {
+                showToast('Không thể dịch trực tuyến lúc này.');
+                return clean;
+            }
+        }
+
+        async function translateCurrentComic() {
+            if (!currentComic) return;
+            showToast('Đang dịch...');
+            const [trTitle, trSummary] = await Promise.all([
+                translateText(currentComic.title, currentLang),
+                translateText(currentComic.summary || '', currentLang)
+            ]);
+            const hero = document.getElementById('detail-hero');
+            if (!hero) return;
+            let box = document.getElementById('comic-translation-box');
+            if (!box) {
+                box = document.createElement('div');
+                box.id = 'comic-translation-box';
+                box.className = 'mt-4 p-3.5 rounded-2xl bg-mint/10 border border-mint/30 text-sm space-y-1';
+                hero.appendChild(box);
+            }
+            box.innerHTML = `<div class="text-xs font-bold text-mint">🌐 ${currentLang.toUpperCase()}</div><div class="font-bold">${escapeHTML(trTitle)}</div><p class="whitespace-pre-line text-woodSoft dark:text-nightSoft">${escapeHTML(trSummary)}</p>`;
+        }
+
+        async function translateCommentText(targetId, idx) {
+            const comments = targetId === 'comic-comments-list'
+                ? [...(currentComic?.comments || [])].reverse()
+                : [...(currentComic?.chapters?.[currentChapterIndex]?.comments || [])].reverse();
+            const item = comments[idx];
+            const el = document.getElementById(`${targetId}-text-${idx}`);
+            if (!item || !el) return;
+            el.textContent = await translateText(item.text, currentLang);
+        }
+
+        // --- Theme ---
+        function initTheme() {
+            const saved = safeStorageGet('culture_theme');
+            if (saved === 'dark') document.documentElement.classList.add('dark');
+        }
+        function toggleTheme() {
+            document.documentElement.classList.toggle('dark');
+            safeStorageSet('culture_theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+        }
+
+        // --- Admin PIN ---
+        function getAdminPin() { return safeStorageGet('culture_admin_pin') || '1234'; }
+        function isAdminUnlocked() { return safeStorageGet('culture_admin_unlocked') === '1'; }
+        function applyAdminUI() {
+            const unlocked = isAdminUnlocked();
+            document.querySelectorAll('[data-admin-only="true"]').forEach((el) => el.classList.toggle('hidden', !unlocked));
+            const btn = document.getElementById('admin-toggle-btn');
+            if (btn) btn.textContent = unlocked ? t('adminUnlocked') : t('adminLocked');
+            if (!unlocked && currentNavTab === 'hidden') setNavTab('all');
+        }
+        function openAdminModal() {
+            const unlocked = isAdminUnlocked();
+            document.getElementById('admin-unlocked-box').classList.toggle('hidden', !unlocked);
+            document.getElementById('admin-login-form').classList.toggle('hidden', unlocked);
+            document.getElementById('modal-admin').classList.remove('hidden');
+        }
+        function unlockAdminMode(e) {
+            e.preventDefault();
+            const pin = document.getElementById('admin-pin-input').value.trim();
+            if (pin !== getAdminPin()) return showToast('Sai mã PIN quản trị!');
+            safeStorageSet('culture_admin_unlocked', '1');
+            document.getElementById('admin-pin-input').value = '';
+            closeModal('modal-admin');
+            applyAdminUI();
+            showToast('Đã mở khóa chế độ Quản trị.');
+        }
+        function lockAdminMode() {
+            safeStorageSet('culture_admin_unlocked', '0');
+            closeModal('modal-admin');
+            applyAdminUI();
+            showToast('Đã khóa chế độ Quản trị.');
+        }
+        function changeAdminPin() {
+            const nextPin = document.getElementById('admin-new-pin').value.trim();
+            if (nextPin.length < 4) return showToast('Mã PIN tối thiểu 4 ký tự.');
+            safeStorageSet('culture_admin_pin', nextPin);
+            document.getElementById('admin-new-pin').value = '';
+            showToast('Đã cập nhật mã PIN mới.');
+        }
+
+        // --- Tài khoản độc giả ---
+        let tempRegisterAvatar = '';
+        function getCurrentReader() { return safeStorageGet('culture_reader_user') || ''; }
+        function getCurrentReaderAvatar() { return safeStorageGet('culture_reader_avatar') || ''; }
+        function renderAvatarBadge(avatarUrl, name, sizeClass = 'w-6 h-6 text-[10px]') {
+            if (avatarUrl) {
+                return `<img src="${avatarUrl}" alt="${escapeHTML(name || 'Avatar')}" onerror="this.classList.add('hidden')" class="${sizeClass} rounded-full object-cover border border-lineSoft dark:border-nightLine shrink-0" />`;
+            }
+            const initial = escapeHTML((name || 'Đ').trim().charAt(0).toUpperCase() || '👤');
+            return `<span class="${sizeClass} rounded-full bg-mint/15 text-mint inline-flex items-center justify-center font-extrabold shrink-0">${initial}</span>`;
+        }
+        function syncAuthUI() {
+            const user = getCurrentReader();
+            const avatar = getCurrentReaderAvatar();
+            const btn = document.getElementById('auth-header-btn');
+            if (btn) {
+                if (user) {
+                    btn.innerHTML = `<span class="inline-flex items-center gap-1.5 align-middle">${renderAvatarBadge(avatar, user, 'w-5 h-5 text-[10px]')}<span>${escapeHTML(user)}</span></span>`;
+                } else {
+                    btn.textContent = t('accountBtn');
+                }
+            }
+            const cAuthor = document.getElementById('comic-comment-author');
+            const chAuthor = document.getElementById('chapter-comment-author');
+            if (user) {
+                if (cAuthor && !cAuthor.value) cAuthor.value = user;
+                if (chAuthor && !chAuthor.value) chAuthor.value = user;
+            }
+        }
+        function openAuthModal() {
+            const user = getCurrentReader();
+            const avatar = getCurrentReaderAvatar();
+            tempRegisterAvatar = '';
+            document.getElementById('auth-logged-in').classList.toggle('hidden', !user);
+            document.getElementById('auth-form').classList.toggle('hidden', !!user);
+            if (user) {
+                document.getElementById('auth-current-name').textContent = user;
+                const imgEl = document.getElementById('auth-current-avatar');
+                const fbEl = document.getElementById('auth-current-avatar-fallback');
+                if (avatar) {
+                    imgEl.src = avatar;
+                    imgEl.classList.remove('hidden');
+                    fbEl.classList.add('hidden');
+                } else {
+                    imgEl.src = '';
+                    imgEl.classList.add('hidden');
+                    fbEl.textContent = (user.trim().charAt(0) || '👤').toUpperCase();
+                    fbEl.classList.remove('hidden');
+                }
+            } else {
+                const prev = document.getElementById('auth-register-avatar-preview');
+                const regInput = document.getElementById('auth-register-avatar-input');
+                if (regInput) regInput.value = '';
+                if (prev) prev.classList.add('hidden');
+            }
+            document.getElementById('modal-auth').classList.remove('hidden');
+        }
+        async function handleRegisterAvatarPreview(e) {
+            const f = e.target.files?.[0];
+            if (!f || !f.type.startsWith('image/')) return;
+            try {
+                tempRegisterAvatar = await readFileAsDataURL(f);
+                const prev = document.getElementById('auth-register-avatar-preview');
+                if (prev) {
+                    prev.querySelector('img').src = tempRegisterAvatar;
+                    prev.classList.remove('hidden');
+                }
+            } catch (_) { showToast('Không thể đọc ảnh đại diện.'); }
+        }
+        async function handleReaderAvatarChange(e) {
+            const f = e.target.files?.[0];
+            e.target.value = '';
+            if (!f || !f.type.startsWith('image/')) return;
+            try {
+                const avatar = await readFileAsDataURL(f);
+                safeStorageSet('culture_reader_avatar', avatar);
+                syncAuthUI();
+                openAuthModal();
+                showToast('Đã cập nhật ảnh đại diện!');
+            } catch (_) { showToast('Không thể đọc ảnh đại diện.'); }
+        }
+        function submitReaderAuth(e) {
+            e.preventDefault();
+            const name = document.getElementById('auth-username').value.trim();
+            if (!name) return;
+            safeStorageSet('culture_reader_user', name);
+            if (tempRegisterAvatar) safeStorageSet('culture_reader_avatar', tempRegisterAvatar);
+            document.getElementById('auth-username').value = '';
+            tempRegisterAvatar = '';
+            closeModal('modal-auth');
+            syncAuthUI();
+            showToast(`Xin chào ${name}!`);
+        }
+        function logoutReader() {
+            safeStorageSet('culture_reader_user', '');
+            safeStorageSet('culture_reader_avatar', '');
+            closeModal('modal-auth');
+            syncAuthUI();
+            showToast('Đã đăng xuất.');
+        }
+
+        // --- Nền Rùa tùy chỉnh + bộ sưu tập ảnh riêng ---
+        const TURTLE_PRESETS = ['🐢', '🐢✨', '🪷🐢', '🏮🐢', '🍵🐢', '🌿🐢', '🎋🐢'];
+        let customBgAssets = [];
+        let bgSettings = {
+            mode: 'scrapbook', color: '#FFFDF8', preset: '🐢',
+            density: 6, opacity: 0.22, blur: 0, activeAssetId: ''
+        };
+
+        function loadBgSettings() {
+            try {
+                const raw = safeStorageGet('culture_bg_settings');
+                if (raw) bgSettings = { ...bgSettings, ...JSON.parse(raw) };
+            } catch (_) {}
+        }
+        function saveBgSettings() { safeStorageSet('culture_bg_settings', JSON.stringify(bgSettings)); }
+
+        async function loadCustomBgAssets() {
+            const all = await getAssetsFromDB();
+            customBgAssets = all.filter((a) => a.type === 'bg');
+        }
+
+        function renderTurtleBackground() {
+            const layer = document.getElementById('turtle-bg-layer');
+            if (!layer) return;
+            document.body.style.backgroundColor = bgSettings.color || '#FFFDF8';
+            layer.style.opacity = String(bgSettings.opacity ?? 0.22);
+            layer.style.filter = bgSettings.blur ? `blur(${bgSettings.blur}px)` : 'none';
+            layer.style.backgroundImage = 'none';
+            layer.innerHTML = '';
+
+            if (bgSettings.mode === 'off') return;
+            const activeAsset = customBgAssets.find((a) => a.id === bgSettings.activeAssetId);
+
+            if (bgSettings.mode === 'tile' && activeAsset) {
+                layer.style.backgroundImage = `url(${activeAsset.dataUrl})`;
+                layer.style.backgroundRepeat = 'repeat';
+                layer.style.backgroundSize = '240px auto';
+                return;
+            }
+            if (bgSettings.mode === 'corner' && activeAsset) {
+                layer.innerHTML = `<img src="${activeAsset.dataUrl}" alt="" class="w-48 h-48 object-contain absolute bottom-4 right-4 opacity-90" />`;
+                return;
+            }
+            const cols = Math.max(3, Math.min(10, Number(bgSettings.density) || 6));
+            const total = cols * 4;
+            layer.style.display = 'grid';
+            layer.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+            layer.style.gap = '1.5rem';
+            layer.style.padding = '2rem';
+            layer.innerHTML = Array.from({ length: total }, (_, i) => {
+                const rot = (i % 2 === 0 ? -1 : 1) * ((i * 7) % 18);
+                if (activeAsset) {
+                    return `<div class="flex items-center justify-center"><img src="${activeAsset.dataUrl}" alt="" style="transform:rotate(${rot}deg)" class="w-16 h-16 object-contain rounded-xl" /></div>`;
+                }
+                return `<div class="flex items-center justify-center text-3xl select-none" style="transform:rotate(${rot}deg)">${escapeHTML(bgSettings.preset || '🐢')}</div>`;
+            }).join('');
+        }
+
+        async function openBgModal() {
+            await loadCustomBgAssets();
+            document.getElementById('bg-mode').value = bgSettings.mode;
+            document.getElementById('bg-color').value = bgSettings.color || '#FFFDF8';
+            document.getElementById('bg-density').value = bgSettings.density || 6;
+            document.getElementById('bg-opacity').value = bgSettings.opacity ?? 0.22;
+            document.getElementById('bg-blur').value = bgSettings.blur || 0;
+            renderBgPresetPicker();
+            renderCustomBgGallery();
+            document.getElementById('modal-bg').classList.remove('hidden');
+        }
+        function renderBgPresetPicker() {
+            const el = document.getElementById('bg-preset-picker');
+            if (!el) return;
+            el.innerHTML = TURTLE_PRESETS.map((p) => `<button type="button" onclick="selectBgPreset('${p}')" class="px-2.5 py-1.5 rounded-xl border text-xs font-bold ${bgSettings.preset === p && !bgSettings.activeAssetId ? 'border-mint bg-mint/15' : 'border-lineSoft dark:border-nightLine'}">${p}</button>`).join('');
+        }
+        function selectBgPreset(p) {
+            bgSettings.preset = p;
+            bgSettings.activeAssetId = '';
+            saveBgSettings();
+            renderBgPresetPicker();
+            renderTurtleBackground();
+        }
+        function updateBgSettings() {
+            bgSettings.mode = document.getElementById('bg-mode').value;
+            bgSettings.color = document.getElementById('bg-color').value;
+            bgSettings.density = Number(document.getElementById('bg-density').value) || 6;
+            bgSettings.opacity = Number(document.getElementById('bg-opacity').value) || 0.22;
+            bgSettings.blur = Number(document.getElementById('bg-blur').value) || 0;
+            saveBgSettings();
+            renderTurtleBackground();
+        }
+        function resetBgSettings() {
+            bgSettings = { mode: 'scrapbook', color: '#FFFDF8', preset: '🐢', density: 6, opacity: 0.22, blur: 0, activeAssetId: '' };
+            saveBgSettings();
+            openBgModal();
+            renderTurtleBackground();
+        }
+        async function addCustomBgFiles(files) {
+            for (const f of files) {
+                if (!f.type.startsWith('image/')) continue;
+                try {
+                    const dataUrl = await readFileAsDataURL(f);
+                    const asset = { id: 'bg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), type: 'bg', name: f.name, dataUrl };
+                    await saveAssetToDB(asset);
+                    bgSettings.activeAssetId = asset.id;
+                    if (bgSettings.mode === 'off') bgSettings.mode = 'tile';
+                } catch (_) { showToast('Không thể đọc ảnh nền.'); }
+            }
+            saveBgSettings();
+            await loadCustomBgAssets();
+            renderCustomBgGallery();
+            renderTurtleBackground();
+            showToast('Đã thêm ảnh nền!');
+        }
+        function handleCustomBgUpload(e) { addCustomBgFiles(Array.from(e.target.files || [])); e.target.value = ''; }
+        function handleBgDrop(e) { e.preventDefault(); addCustomBgFiles(Array.from(e.dataTransfer?.files || [])); }
+        function selectCustomBg(id) {
+            bgSettings.activeAssetId = id;
+            if (bgSettings.mode === 'scrapbook' || bgSettings.mode === 'off') bgSettings.mode = 'tile';
+            saveBgSettings();
+            renderCustomBgGallery();
+            renderTurtleBackground();
+        }
+        async function removeCustomBg(id) {
+            await deleteAssetFromDB(id);
+            if (bgSettings.activeAssetId === id) bgSettings.activeAssetId = '';
+            saveBgSettings();
+            await loadCustomBgAssets();
+            renderCustomBgGallery();
+            renderTurtleBackground();
+        }
+        function renderCustomBgGallery() {
+            const el = document.getElementById('bg-custom-gallery');
+            if (!el) return;
+            el.innerHTML = customBgAssets.map((a) => `
+                <div class="relative rounded-xl overflow-hidden border ${bgSettings.activeAssetId === a.id ? 'border-mint ring-2 ring-mint/40' : 'border-lineSoft dark:border-nightLine'}">
+                    <img src="${a.dataUrl}" onclick="selectCustomBg('${a.id}')" class="w-full h-16 object-cover cursor-pointer" alt="" />
+                    <button type="button" onclick="removeCustomBg('${a.id}')" class="absolute top-1 right-1 bg-black/65 text-white text-[10px] px-1.5 py-0.5 rounded">✕</button>
+                </div>
+            `).join('');
+        }
+
+        // --- Mạng xã hội ---
+        const DEFAULT_SOCIAL = { facebook: '', tiktok: '', youtube: '', instagram: '', discord: '' };
+        function getSocialLinks() {
+            try { return { ...DEFAULT_SOCIAL, ...JSON.parse(safeStorageGet('culture_social_links') || '{}') }; }
+            catch (_) { return { ...DEFAULT_SOCIAL }; }
+        }
+        function renderSocialLinks() {
+            const el = document.getElementById('social-links-container');
+            if (!el) return;
+            const links = getSocialLinks();
+            const items = [
+                ['facebook', 'Facebook'], ['tiktok', 'TikTok'], ['youtube', 'YouTube'], ['instagram', 'Instagram'], ['discord', 'Discord']
+            ].filter(([k]) => /^https?:\/\//i.test(links[k] || ''));
+            el.innerHTML = items.length
+                ? items.map(([k, label]) => `<a href="${escapeHTML(links[k])}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-cream dark:bg-night border border-lineSoft dark:border-nightLine text-xs font-bold hover:border-mint">${label}</a>`).join('')
+                : `<span class="text-xs text-woodSoft dark:text-nightSoft">Chưa gắn liên kết mạng xã hội.</span>`;
+        }
+        function openSocialModal() {
+            const links = getSocialLinks();
+            ['facebook', 'tiktok', 'youtube', 'instagram', 'discord'].forEach((k) => {
+                document.getElementById('soc-' + k).value = links[k] || '';
+            });
+            document.getElementById('modal-social').classList.remove('hidden');
+        }
+        function saveSocialLinks(e) {
+            e.preventDefault();
+            const next = {};
+            ['facebook', 'tiktok', 'youtube', 'instagram', 'discord'].forEach((k) => {
+                const v = document.getElementById('soc-' + k).value.trim();
+                next[k] = /^https?:\/\//i.test(v) ? v : '';
+            });
+            safeStorageSet('culture_social_links', JSON.stringify(next));
+            closeModal('modal-social');
+            renderSocialLinks();
+            showToast('Đã lưu liên kết mạng xã hội.');
+        }
+        function copySiteLink() {
+            try {
+                const inp = document.createElement('input');
+                inp.value = window.location.href;
+                document.body.appendChild(inp);
+                inp.select();
+                document.execCommand('copy');
+                document.body.removeChild(inp);
+                showToast('Đã sao chép liên kết trang.');
+            } catch (_) { showToast('Không thể sao chép tự động.'); }
+        }
+
+        // --- Sao lưu & Khôi phục JSON ---
+        function exportBackupJSON() {
+            const payload = {
+                exportedAt: new Date().toISOString(),
+                comics: allComics,
+                bgSettings,
+                socialLinks: getSocialLinks()
+            };
+            const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `truyen-van-hoa-backup-${Date.now()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Đã xuất file sao lưu JSON.');
+        }
+        async function importBackupJSON(e) {
+            const file = e.target.files?.[0];
+            e.target.value = '';
+            if (!file) return;
+            try {
+                const data = JSON.parse(await file.text());
+                if (Array.isArray(data.comics)) {
+                    for (const c of data.comics) await saveComicToDB(c);
+                    allComics = await getAllComicsFromDB();
+                }
+                if (data.bgSettings) { bgSettings = { ...bgSettings, ...data.bgSettings }; saveBgSettings(); renderTurtleBackground(); }
+                if (data.socialLinks) { safeStorageSet('culture_social_links', JSON.stringify(data.socialLinks)); renderSocialLinks(); }
+                renderHome();
+                showToast('Đã khôi phục dữ liệu thành công!');
+            } catch (_) { showToast('File sao lưu không hợp lệ.'); }
+        }
+
+        // --- Điều hướng & Lọc ---
+        function navigateTo(view) {
+            currentView = view;
+            ['view-home', 'view-detail', 'view-reader'].forEach((id) => {
+                document.getElementById(id).classList.toggle('hidden', id !== 'view-' + view);
+            });
+            if (view === 'home') { stopReaderAudio(); renderHome(); }
+            if (view === 'detail' && currentComic) { stopReaderAudio(); renderDetail(); }
+            if (view === 'reader' && currentComic) renderReader();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        function setNavTab(tab) {
+            currentNavTab = tab;
+            document.querySelectorAll('.nav-tab').forEach((b) => b.classList.toggle('active', b.dataset.nav === tab));
+            navigateTo('home');
+        }
+        function setCategoryFilter(cat) { currentCategoryFilter = cat; renderHome(); }
+        function handleSearch(q) { currentSearchQuery = q.trim().toLowerCase(); renderHome(); }
+
+        // --- Bình chọn truyện của tháng ---
+        function getMonthKey() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        }
+        function getPollVotes() {
+            try { return JSON.parse(safeStorageGet('culture_poll_' + getMonthKey()) || '{}'); }
+            catch (_) { return {}; }
+        }
+        function voteMonthlyComic(comicId) {
+            const voter = getCurrentReader() || 'guest';
+            const votes = getPollVotes();
+            votes[voter] = comicId;
+            safeStorageSet('culture_poll_' + getMonthKey(), JSON.stringify(votes));
+            renderMonthlyPoll();
+            showToast('Đã ghi nhận bình chọn của bạn!');
+        }
+        function renderMonthlyPoll() {
+            const el = document.getElementById('monthly-poll-list');
+            const label = document.getElementById('poll-month-label');
+            if (!el) return;
+            const monthKey = getMonthKey();
+            if (label) label.textContent = monthKey;
+            const visible = allComics.filter((c) => !c.hidden).slice(0, 5);
+            if (!visible.length) {
+                el.innerHTML = `<p class="text-xs text-woodSoft dark:text-nightSoft">Chưa có truyện để bình chọn.</p>`;
+                return;
+            }
+            const votes = getPollVotes();
+            const voter = getCurrentReader() || 'guest';
+            const myVote = votes[voter];
+            const counts = {};
+            Object.values(votes).forEach((id) => { counts[id] = (counts[id] || 0) + 1; });
+            const total = Object.keys(votes).length || 1;
+            el.innerHTML = visible.map((c) => {
+                const cnt = counts[c.id] || 0;
+                const pct = Math.round((cnt / total) * 100);
+                const picked = myVote === c.id;
+                return `<button type="button" onclick="voteMonthlyComic('${c.id}')" class="w-full text-left p-2.5 rounded-xl border ${picked ? 'border-mint bg-mint/10' : 'border-lineSoft dark:border-nightLine'} space-y-1">
+                    <div class="flex items-center justify-between text-xs font-bold"><span class="truncate">${escapeHTML(c.title)}</span><span class="ml-2 shrink-0">${cnt} phiếu</span></div>
+                    <div class="h-1.5 rounded-full bg-cream dark:bg-night overflow-hidden"><div class="h-full bg-mint" style="width:${pct}%"></div></div>
+                </button>`;
+            }).join('');
+        }
+
+        // --- Render Trang chủ ---
+        function renderHome() {
+            const unlocked = isAdminUnlocked();
+            const base = allComics.filter((c) => currentNavTab === 'hidden' ? !!c.hidden : !c.hidden);
+            let list = [...base];
+
+            if (currentSearchQuery) {
+                list = list.filter((c) =>
+                    (c.title || '').toLowerCase().includes(currentSearchQuery) ||
+                    (c.author || '').toLowerCase().includes(currentSearchQuery) ||
+                    (c.category || '').toLowerCase().includes(currentSearchQuery)
+                );
+            }
+            if (currentCategoryFilter) list = list.filter((c) => c.category === currentCategoryFilter);
+
+            const followingIds = JSON.parse(safeStorageGet('culture_following') || '[]');
+            const historyIds = JSON.parse(safeStorageGet('culture_history') || '[]');
+            if (currentNavTab === 'following') list = list.filter((c) => followingIds.includes(c.id));
+            if (currentNavTab === 'history') list = historyIds.map((id) => base.find((c) => c.id === id)).filter(Boolean);
+            if (currentNavTab === 'hot' || currentNavTab === 'ranking') list.sort((a, b) => (b.views || 0) - (a.views || 0));
+
+            const grid = document.getElementById('comics-grid');
+            const countLabel = document.getElementById('comics-count-label');
+            if (countLabel) countLabel.textContent = `${list.length} ${t('countSuffix')}`;
+
+            grid.innerHTML = list.length ? list.map((c) => {
+                const chapCount = (c.chapters || []).length;
+                const totalComments = (c.comments || []).length + (c.chapters || []).reduce((s, ch) => s + (ch.comments || []).length, 0);
+                const cover = c.cover
+                    ? `<img src="${c.cover}" alt="${escapeHTML(c.title)}" onerror="this.src='https://placehold.co/300x400/FFFDF8/3D312A?text=Comic'" class="w-full h-48 object-cover" />`
+                    : `<div class="w-full h-48 bg-cream dark:bg-night flex items-center justify-center text-3xl">🐢</div>`;
+                return `<div class="rounded-2xl bg-paper/95 dark:bg-nightCard/95 border border-lineSoft dark:border-nightLine overflow-hidden flex flex-col">
+                    <div onclick="openComicDetail('${c.id}')" class="cursor-pointer relative">
+                        ${cover}
+                        <span class="absolute bottom-2 left-2 px-2 py-0.5 rounded-lg bg-black/70 text-white text-[10px] font-bold">${c.hidden ? '🙈 Đang ẩn' : `${chapCount} chap`}</span>
+                    </div>
+                    <div class="p-3 flex-1 flex flex-col justify-between gap-2">
+                        <div>
+                            <h3 onclick="openComicDetail('${c.id}')" class="font-extrabold text-sm line-clamp-2 cursor-pointer hover:text-mint">${escapeHTML(c.title)}</h3>
+                            <p class="text-[11px] text-woodSoft dark:text-nightSoft truncate">${escapeHTML(c.author || 'Tác giả')} · ${escapeHTML(c.category || 'Văn hóa')}</p>
+                        </div>
+                        <div class="flex items-center justify-between text-[11px] text-woodSoft dark:text-nightSoft">
+                            <span>👁️ ${formatNumber(c.views || 0)} 💖 ${formatNumber(c.likes || 0)} ${c.hidden ? '' : `💬 ${totalComments}`}</span>
+                            ${c.hidden && unlocked ? `<button type="button" onclick="quickUnhideComic('${c.id}')" class="px-2 py-0.5 rounded bg-mint text-white font-bold">Hiện lại</button>` : ''}
+                        </div>
+                    </div>
+                </div>`;
+            }).join('') : `<div class="col-span-full p-8 rounded-2xl bg-paper/90 dark:bg-nightCard/90 border border-lineSoft dark:border-nightLine text-center text-sm text-woodSoft dark:text-nightSoft">Chưa có truyện nào phù hợp.</div>`;
+
+            // Featured
+            const featuredSec = document.getElementById('featured-section');
+            const featuredGrid = document.getElementById('featured-grid');
+            const topFeatured = allComics.filter((c) => !c.hidden).sort((a, b) => (b.views || 0) - (a.views || 0)).slice(0, 5);
+            if (topFeatured.length > 0 && currentNavTab === 'all' && !currentSearchQuery && !currentCategoryFilter) {
+                featuredSec.classList.remove('hidden');
+                featuredGrid.innerHTML = topFeatured.map((c) => `<div onclick="openComicDetail('${c.id}')" class="p-2.5 rounded-2xl bg-paper/95 dark:bg-nightCard/95 border border-lineSoft dark:border-nightLine cursor-pointer hover:border-mint">
+                    <div class="font-extrabold text-xs line-clamp-1">${escapeHTML(c.title)}</div>
+                    <div class="text-[11px] text-woodSoft dark:text-nightSoft">👁️ ${formatNumber(c.views || 0)}</div>
+                </div>`).join('');
+            } else featuredSec.classList.add('hidden');
+
+            // Ranking
+            const rankEl = document.getElementById('ranking-list');
+            const ranked = allComics.filter((c) => !c.hidden).sort((a, b) => (b.views || 0) - (a.views || 0)).slice(0, 5);
+            rankEl.innerHTML = ranked.length ? ranked.map((c, i) => `<div onclick="openComicDetail('${c.id}')" class="flex items-center justify-between text-xs p-2 rounded-xl bg-cream/70 dark:bg-night/70 cursor-pointer hover:border-mint">
+                <span class="font-bold truncate">#${i + 1} ${escapeHTML(c.title)}</span>
+                <span class="ml-2 shrink-0 text-woodSoft dark:text-nightSoft">👁️ ${formatNumber(c.views || 0)}</span>
+            </div>`).join('') : `<p class="text-xs text-woodSoft dark:text-nightSoft">Chưa có dữ liệu.</p>`;
+
+            // History
+            const histEl = document.getElementById('home-history-list');
+            const homeHistory = historyIds.map((id) => allComics.find((c) => c.id === id && !c.hidden)).filter(Boolean).slice(0, 4);
+            if (histEl) {
+                histEl.innerHTML = homeHistory.length ? homeHistory.map((c) => `<div onclick="openComicDetail('${c.id}')" class="text-xs p-2 rounded-xl bg-cream/70 dark:bg-night/70 cursor-pointer truncate font-semibold">${escapeHTML(c.title)}</div>`).join('') : `<p class="text-xs text-woodSoft dark:text-nightSoft">Chưa có lịch sử đọc.</p>`;
+            }
+
+            renderMonthlyPoll();
+        }
+
+        // --- Chi tiết truyện & Ẩn/Xóa ---
+        async function openComicDetail(id) {
+            const found = allComics.find((c) => c.id === id);
+            if (!found) return;
+            currentComic = found;
+            currentComic.views = (currentComic.views || 0) + 1;
+            await saveComicToDB(currentComic);
+            const hist = JSON.parse(safeStorageGet('culture_history') || '[]').filter((x) => x !== id);
+            hist.unshift(id);
+            safeStorageSet('culture_history', JSON.stringify(hist.slice(0, 20)));
+            navigateTo('detail');
+        }
+
+        function renderDetail() {
+            const c = currentComic;
+            if (!c) return;
+            const followingIds = JSON.parse(safeStorageGet('culture_following') || '[]');
+            const isFollowing = followingIds.includes(c.id);
+            const hideBtn = document.getElementById('toggle-hide-btn');
+            if (hideBtn) hideBtn.textContent = c.hidden ? '👁️ Hiện lại truyện' : '🙈 Ẩn truyện';
+
+            const cover = c.cover
+                ? `<img src="${c.cover}" alt="${escapeHTML(c.title)}" class="w-40 h-56 object-cover rounded-2xl shrink-0" />`
+                : `<div class="w-40 h-56 rounded-2xl bg-cream dark:bg-night flex items-center justify-center text-4xl shrink-0">🐢</div>`;
+
+            document.getElementById('detail-hero').innerHTML = `<div class="flex flex-col sm:flex-row gap-5">
+                ${cover}
+                <div class="space-y-2 flex-1">
+                    <div class="text-xs font-bold text-mint">${escapeHTML(c.category || 'Văn hóa')} · ${escapeHTML(c.status || 'Đang ra')} ${c.hidden ? '· 🙈 Đang ẩn' : ''}</div>
+                    <h1 class="text-2xl font-extrabold">${escapeHTML(c.title)}</h1>
+                    <p class="text-xs text-woodSoft dark:text-nightSoft">Tác giả: ${escapeHTML(c.author || 'Tác giả')}</p>
+                    <p class="text-sm whitespace-pre-line">${escapeHTML(c.summary || '')}</p>
+                    <div class="flex flex-wrap items-center gap-4 text-xs sm:text-sm font-semibold pt-1">
+                        <span>👁️ ${formatNumber(c.views || 0)} lượt xem</span>
+                        <span>💖 ${formatNumber(c.likes || 0)} lượt thích</span>
+                        ${c.audio ? `<span>🎵 Nhạc chủ đề: ${escapeHTML(c.audioName || 'Có sẵn')}</span>` : ''}
+                    </div>
+                    <div class="flex flex-wrap gap-2 pt-2">
+                        ${(c.chapters || []).length > 0 ? `<button type="button" onclick="openReader(0)" class="px-4 py-2 rounded-xl bg-mint text-white font-bold text-sm">▶ Đọc từ đầu</button>` : ''}
+                        <button type="button" onclick="toggleLikeCurrentComic()" class="px-4 py-2 rounded-xl bg-sakura/25 border border-sakura/50 font-bold text-sm">💖 Thích (${c.likes || 0})</button>
+                        <button type="button" onclick="toggleFollowCurrentComic()" class="px-4 py-2 rounded-xl bg-cream dark:bg-night border border-lineSoft dark:border-nightLine font-bold text-sm">${isFollowing ? '✓ Đang theo dõi' : '+ Theo dõi'}</button>
+                        <button type="button" onclick="translateCurrentComic()" class="px-4 py-2 rounded-xl bg-cream dark:bg-night border border-lineSoft dark:border-nightLine font-bold text-sm hover:border-mint">🌐 ${t('translateBtn')}</button>
+                    </div>
+                </div>
+            </div>`;
+
+            const chapList = document.getElementById('chapters-list');
+            chapList.innerHTML = (c.chapters || []).length
+                ? c.chapters.map((ch, idx) => `<button type="button" onclick="openReader(${idx})" class="p-3 rounded-2xl bg-cream dark:bg-night border border-lineSoft dark:border-nightLine text-left text-sm font-bold hover:border-mint flex items-center justify-between">
+                    <span class="truncate">${escapeHTML(ch.title || `Chương ${idx + 1}`)}</span>
+                    ${ch.audio ? '<span class="text-xs ml-2">🎵</span>' : ''}
+                </button>`).join('')
+                : `<p class="text-xs text-woodSoft dark:text-nightSoft">Chưa có chương nào.</p>`;
+
+            renderCommentsList('comic-comments-list', c.comments || []);
+        }
+
+        async function toggleLikeCurrentComic() {
+            if (!currentComic) return;
+            currentComic.likes = (currentComic.likes || 0) + 1;
+            await saveComicToDB(currentComic);
+            renderDetail();
+        }
+        function toggleFollowCurrentComic() {
+            if (!currentComic) return;
+            let list = JSON.parse(safeStorageGet('culture_following') || '[]');
+            if (list.includes(currentComic.id)) list = list.filter((x) => x !== currentComic.id);
+            else list.push(currentComic.id);
+            safeStorageSet('culture_following', JSON.stringify(list));
+            renderDetail();
+        }
+        async function toggleHideCurrentComic() {
+            if (!currentComic) return;
+            currentComic.hidden = !currentComic.hidden;
+            await saveComicToDB(currentComic);
+            allComics = await getAllComicsFromDB();
+            renderDetail();
+            showToast(currentComic.hidden ? 'Đã ẩn truyện.' : 'Đã hiện lại truyện.');
+        }
+        async function quickUnhideComic(id) {
+            const c = allComics.find((x) => x.id === id);
+            if (!c) return;
+            c.hidden = false;
+            await saveComicToDB(c);
+            allComics = await getAllComicsFromDB();
+            renderHome();
+            showToast('Đã hiện lại truyện.');
+        }
+        function deleteCurrentComic() {
+            if (!currentComic) return;
+            openConfirm('Xóa truyện', `Xóa vĩnh viễn "${currentComic.title}"?`, async () => {
+                await deleteComicFromDB(currentComic.id);
+                allComics = await getAllComicsFromDB();
+                currentComic = null;
+                navigateTo('home');
+                showToast('Đã xóa truyện.');
+            });
+        }
+
+        // --- Tạo truyện & chương ---
+        function openNewComicModal() {
+            tempCoverDataUrl = null; tempSeriesAudio = null;
+            ['nc-title', 'nc-author', 'nc-summary', 'nc-cover-input', 'nc-series-audio-input'].forEach((id) => { document.getElementById(id).value = ''; });
+            document.getElementById('nc-cover-preview').innerHTML = 'Chưa có ảnh bìa';
+            document.getElementById('nc-series-audio-clear').classList.add('hidden');
+            document.getElementById('nc-series-audio-name').textContent = 'Dùng khi chương không có nhạc riêng';
+            document.getElementById('modal-new-comic').classList.remove('hidden');
+        }
+        async function handleCoverSelect(e) {
+            const f = e.target.files?.[0];
+            if (!f) return;
+            tempCoverDataUrl = await readFileAsDataURL(f);
+            document.getElementById('nc-cover-preview').innerHTML = `<img src="${tempCoverDataUrl}" class="w-full h-full object-cover" alt="" />`;
+        }
+        async function handleSeriesAudioSelect(e) {
+            const f = e.target.files?.[0];
+            if (!f) return;
+            tempSeriesAudio = { name: f.name, dataUrl: await readFileAsDataURL(f) };
+            document.getElementById('nc-series-audio-name').textContent = f.name;
+            document.getElementById('nc-series-audio-clear').classList.remove('hidden');
+        }
+        function clearTempSeriesAudio() {
+            tempSeriesAudio = null;
+            document.getElementById('nc-series-audio-input').value = '';
+            document.getElementById('nc-series-audio-name').textContent = 'Dùng khi chương không có nhạc riêng';
+            document.getElementById('nc-series-audio-clear').classList.add('hidden');
+        }
+        async function submitNewComic(e) {
+            e.preventDefault();
+            const comic = {
+                id: 'c_' + Date.now(),
+                title: document.getElementById('nc-title').value.trim(),
+                author: document.getElementById('nc-author').value.trim() || 'Tác giả',
+                category: document.getElementById('nc-category').value,
+                status: document.getElementById('nc-status').value,
+                format: document.getElementById('nc-format').value,
+                summary: document.getElementById('nc-summary').value.trim(),
+                cover: tempCoverDataUrl,
+                audio: tempSeriesAudio ? tempSeriesAudio.dataUrl : null,
+                audioName: tempSeriesAudio ? tempSeriesAudio.name : '',
+                chapters: [], views: 0, likes: 0, comments: [], hidden: false, createdAt: Date.now()
+            };
+            await saveComicToDB(comic);
+            allComics = await getAllComicsFromDB();
+            closeModal('modal-new-comic');
+            renderHome();
+            showToast('Đã đăng bộ truyện mới!');
+        }
+
+        function openNewChapterModal() {
+            tempChapterPages = []; tempChapterAudio = null;
+            ['ch-title', 'ch-pages-input', 'ch-audio-input', 'ch-culture-topic', 'ch-culture-url', 'ch-culture-note'].forEach((id) => { document.getElementById(id).value = ''; });
+            document.getElementById('ch-pages-preview').textContent = 'Chưa chọn trang nào';
+            document.getElementById('ch-audio-name').textContent = 'Nếu bỏ trống sẽ dùng nhạc chủ đề bộ truyện';
+            document.getElementById('modal-new-chapter').classList.remove('hidden');
+        }
+        async function handleChapterPagesSelect(e) {
+            const files = Array.from(e.target.files || []);
+            tempChapterPages = [];
+            for (const f of files) tempChapterPages.push(await readFileAsDataURL(f));
+            document.getElementById('ch-pages-preview').textContent = `Đã chọn ${tempChapterPages.length} trang`;
+        }
+        async function handleChapterAudioSelect(e) {
+            const f = e.target.files?.[0];
+            if (!f) return;
+            tempChapterAudio = { name: f.name, dataUrl: await readFileAsDataURL(f) };
+            document.getElementById('ch-audio-name').textContent = f.name;
+        }
+        async function submitNewChapter(e) {
+            e.preventDefault();
+            if (!currentComic || !tempChapterPages.length) return showToast('Vui lòng chọn ít nhất 1 trang truyện.');
+            const rawCultureUrl = document.getElementById('ch-culture-url').value.trim();
+            currentComic.chapters = currentComic.chapters || [];
+            currentComic.chapters.push({
+                id: 'ch_' + Date.now(),
+                title: document.getElementById('ch-title').value.trim(),
+                pages: tempChapterPages,
+                audio: tempChapterAudio ? tempChapterAudio.dataUrl : null,
+                audioName: tempChapterAudio ? tempChapterAudio.name : '',
+                cultureTopic: document.getElementById('ch-culture-topic').value.trim(),
+                cultureUrl: /^https?:\/\//i.test(rawCultureUrl) ? rawCultureUrl : '',
+                cultureNote: document.getElementById('ch-culture-note').value.trim(),
+                comments: [], createdAt: Date.now()
+            });
+            await saveComicToDB(currentComic);
+            allComics = await getAllComicsFromDB();
+            closeModal('modal-new-chapter');
+            renderDetail();
+            showToast('Đã thêm chương mới!');
+        }
+
+        function openChapterCultureModal() {
+            const ch = currentComic?.chapters?.[currentChapterIndex];
+            if (!ch) return;
+            document.getElementById('edit-ch-culture-topic').value = ch.cultureTopic || '';
+            document.getElementById('edit-ch-culture-url').value = ch.cultureUrl || '';
+            document.getElementById('edit-ch-culture-note').value = ch.cultureNote || '';
+            document.getElementById('modal-chapter-culture').classList.remove('hidden');
+        }
+        async function saveChapterCulture(e) {
+            e.preventDefault();
+            const ch = currentComic?.chapters?.[currentChapterIndex];
+            if (!currentComic || !ch) return;
+            const rawUrl = document.getElementById('edit-ch-culture-url').value.trim();
+            ch.cultureTopic = document.getElementById('edit-ch-culture-topic').value.trim();
+            ch.cultureUrl = /^https?:\/\//i.test(rawUrl) ? rawUrl : '';
+            ch.cultureNote = document.getElementById('edit-ch-culture-note').value.trim();
+            await saveComicToDB(currentComic);
+            allComics = await getAllComicsFromDB();
+            closeModal('modal-chapter-culture');
+            renderChapterCultureCTA(ch);
+            showToast('Đã lưu liên kết văn hóa cho chương!');
+        }
+        function renderChapterCultureCTA(ch) {
+            const el = document.getElementById('reader-culture-content');
+            if (!el || !ch) return;
+            const topic = ch.cultureTopic || currentComic?.category || 'Nét văn hóa trong chương';
+            const note = ch.cultureNote || 'Bạn vừa đọc xong chương này. Ghé mạng xã hội của tác giả để xem tư liệu, hình ảnh thực tế và câu chuyện phía sau nét văn hóa này nhé!';
+            const links = getSocialLinks();
+            const socialButtons = [
+                ['facebook', 'Facebook'], ['tiktok', 'TikTok'], ['youtube', 'YouTube'], ['instagram', 'Instagram'], ['discord', 'Discord']
+            ].filter(([k]) => /^https?:\/\//i.test(links[k] || ''));
+
+            const primaryBtn = /^https?:\/\//i.test(ch.cultureUrl || '')
+                ? `<a href="${escapeHTML(ch.cultureUrl)}" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-mint text-white text-xs font-bold hover:brightness-105">🔎 Tìm hiểu "${escapeHTML(topic)}" trên MXH →</a>`
+                : '';
+
+            const fallbackSocials = socialButtons.map(([k, label]) =>
+                `<a href="${escapeHTML(links[k])}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-paper dark:bg-night border border-lineSoft dark:border-nightLine text-xs font-bold hover:border-mint">${label}</a>`
+            ).join('');
+
+            el.innerHTML = `
+                <div class="font-extrabold text-base">${escapeHTML(topic)}</div>
+                <p class="text-xs sm:text-sm text-woodSoft dark:text-nightSoft leading-relaxed">${escapeHTML(note)}</p>
+                <div class="flex flex-wrap items-center gap-2 pt-1">
+                    ${primaryBtn}
+                    ${fallbackSocials || `<button type="button" onclick="openSocialModal()" class="text-xs font-semibold text-mint underline">Chưa gắn link MXH chung — bấm để cấu hình</button>`}
+                </div>
+            `;
+        }
+
+        // --- Trình đọc & Nhạc nền (tác giả + độc giả) ---
+        const readerAudioEl = new Audio();
+        readerAudioEl.loop = true;
+        readerAudioEl.volume = 0.6;
+        let isReaderAudioPlaying = false;
+        let customReaderAudio = null;
+
+        function getActiveChapterAudio(ch) {
+            if (customReaderAudio && customReaderAudio.dataUrl) return { src: customReaderAudio.dataUrl, name: customReaderAudio.name || 'Nhạc của tôi' };
+            if (ch && ch.audio) return { src: ch.audio, name: ch.audioName || 'Nhạc chương' };
+            if (currentComic && currentComic.audio) return { src: currentComic.audio, name: currentComic.audioName || 'Nhạc chủ đề' };
+            return null;
+        }
+        function syncReaderAudioUI(ch) {
+            const info = getActiveChapterAudio(ch);
+            const btn = document.getElementById('reader-audio-btn');
+            const vol = document.getElementById('reader-audio-volume');
+            const clr = document.getElementById('reader-custom-audio-clear');
+            if (clr) clr.classList.toggle('hidden', !customReaderAudio);
+            if (!info) {
+                btn.classList.add('hidden');
+                vol.classList.add('hidden');
+                stopReaderAudio();
+                return;
+            }
+            btn.classList.remove('hidden');
+            vol.classList.remove('hidden');
+            document.getElementById('reader-audio-icon').textContent = isReaderAudioPlaying ? '🔊' : '🎵';
+            document.getElementById('reader-audio-label').textContent = isReaderAudioPlaying ? 'Đang phát' : 'Bật nhạc';
+        }
+        async function toggleReaderAudio() {
+            const ch = currentComic?.chapters?.[currentChapterIndex];
+            const info = getActiveChapterAudio(ch);
+            if (!info) return;
+            try {
+                if (isReaderAudioPlaying) {
+                    readerAudioEl.pause();
+                    isReaderAudioPlaying = false;
+                } else {
+                    if (readerAudioEl.src !== info.src) readerAudioEl.src = info.src;
+                    await readerAudioEl.play();
+                    isReaderAudioPlaying = true;
+                }
+            } catch (_) { showToast('Trình duyệt chặn tự phát nhạc, hãy bấm lại.'); isReaderAudioPlaying = false; }
+            syncReaderAudioUI(ch);
+        }
+        function stopReaderAudio() {
+            readerAudioEl.pause();
+            isReaderAudioPlaying = false;
+        }
+        function setReaderAudioVolume(v) { readerAudioEl.volume = Math.max(0, Math.min(1, parseFloat(v) || 0)); }
+        async function handleCustomReaderAudio(e) {
+            const f = e.target.files?.[0];
+            e.target.value = '';
+            if (!f) return;
+            customReaderAudio = { name: f.name, dataUrl: await readFileAsDataURL(f) };
+            isReaderAudioPlaying = false;
+            const ch = currentComic?.chapters?.[currentChapterIndex];
+            syncReaderAudioUI(ch);
+            await toggleReaderAudio();
+        }
+        function clearCustomReaderAudio() {
+            customReaderAudio = null;
+            stopReaderAudio();
+            syncReaderAudioUI(currentComic?.chapters?.[currentChapterIndex]);
+            showToast('Đã quay lại nhạc của tác giả.');
+        }
+
+        function openReader(idx) {
+            if (!currentComic || !currentComic.chapters || !currentComic.chapters[idx]) return;
+            currentChapterIndex = idx;
+            navigateTo('reader');
+        }
+        function prevChapter() { if (currentChapterIndex > 0) openReader(currentChapterIndex - 1); }
+        function nextChapter() { if (currentComic && currentChapterIndex < (currentComic.chapters || []).length - 1) openReader(currentChapterIndex + 1); }
+
+        function renderReader() {
+            const ch = currentComic?.chapters?.[currentChapterIndex];
+            if (!ch) return;
+            const sel = document.getElementById('reader-chapter-select');
+            sel.innerHTML = currentComic.chapters.map((item, i) => `<option value="${i}" ${i === currentChapterIndex ? 'selected' : ''}>${escapeHTML(item.title || `Chương ${i + 1}`)}</option>`).join('');
+
+            const pagesEl = document.getElementById('reader-pages');
+            pagesEl.innerHTML = (ch.pages || []).map((src, i) => `
+                <img src="${src}" alt="Trang ${i + 1}" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'p-6 rounded-2xl bg-paper dark:bg-nightCard text-center text-xs text-woodSoft',textContent:'Không tải được trang ${i + 1}'}))" class="w-full h-auto rounded-xl border border-lineSoft dark:border-nightLine" />
+            `).join('');
+
+            syncReaderAudioUI(ch);
+            renderChapterCultureCTA(ch);
+            renderCommentsList('chapter-comments-list', ch.comments || []);
+            syncAuthUI();
+        }
+
+        // --- Bình luận ---
+        function renderCommentsList(targetId, comments) {
+            const el = document.getElementById(targetId);
+            if (!el) return;
+            el.innerHTML = !comments.length
+                ? `<p class="text-xs text-woodSoft dark:text-nightSoft">${t('noComments')}</p>`
+                : [...comments].reverse().map((cm, idx) => `<div class="p-3 rounded-2xl bg-cream/80 dark:bg-night/80 border border-lineSoft/70 dark:border-nightLine/70">
+                    <div class="flex items-center justify-between text-xs mb-1">
+                        <span class="inline-flex items-center gap-1.5 font-bold text-mint">${renderAvatarBadge(cm.avatar || '', cm.author || t('readerDefault'), 'w-5 h-5 text-[10px]')}<span>${escapeHTML(cm.author || t('readerDefault'))}</span></span>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="translateCommentText('${targetId}', ${idx})" class="text-[11px] text-woodSoft dark:text-nightSoft hover:text-mint font-semibold">🌐 ${t('translateBtn')}</button>
+                            <span class="text-woodSoft dark:text-nightSoft">${formatTime(cm.createdAt)}</span>
+                        </div>
+                    </div>
+                    <p id="${targetId}-text-${idx}" class="text-sm whitespace-pre-line">${escapeHTML(cm.text)}</p>
+                </div>`).join('');
+        }
+        async function submitComicComment(e) {
+            e.preventDefault();
+            if (!currentComic) return;
+            const author = document.getElementById('comic-comment-author').value.trim() || getCurrentReader() || t('readerDefault');
+            const avatar = author === getCurrentReader() ? getCurrentReaderAvatar() : '';
+            const text = document.getElementById('comic-comment-input').value.trim();
+            if (!text) return;
+            currentComic.comments = currentComic.comments || [];
+            currentComic.comments.push({ author, avatar, text, createdAt: Date.now() });
+            document.getElementById('comic-comment-input').value = '';
+            await saveComicToDB(currentComic);
+            renderCommentsList('comic-comments-list', currentComic.comments);
+        }
+        async function submitChapterComment(e) {
+            e.preventDefault();
+            const ch = currentComic?.chapters?.[currentChapterIndex];
+            if (!ch) return;
+            const author = document.getElementById('chapter-comment-author').value.trim() || getCurrentReader() || t('readerDefault');
+            const avatar = author === getCurrentReader() ? getCurrentReaderAvatar() : '';
+            const text = document.getElementById('chapter-comment-input').value.trim();
+            if (!text) return;
+            ch.comments = ch.comments || [];
+            ch.comments.push({ author, avatar, text, createdAt: Date.now() });
+            document.getElementById('chapter-comment-input').value = '';
+            await saveComicToDB(currentComic);
+            renderCommentsList('chapter-comments-list', ch.comments);
+        }
+
+        // --- Bắt lỗi toàn cục ---
+        window.addEventListener('error', (e) => { console.warn('Runtime error:', e.message); });
+        window.addEventListener('unhandledrejection', (e) => { console.warn('Promise rejection:', e.reason); });
+
+        // --- Khởi tạo ---
+        window.addEventListener('DOMContentLoaded', async () => {
+            initTheme();
+            loadBgSettings();
+            await loadCustomBgAssets();
+            renderTurtleBackground();
+            renderSocialLinks();
+            syncAuthUI();
+            applyLanguageUI();
+            applyAdminUI();
+            allComics = await getAllComicsFromDB();
+            setNavTab('all');
+        });
+    </script>
+</body>
+</html>
