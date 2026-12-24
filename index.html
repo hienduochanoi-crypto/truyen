@@ -1750,17 +1750,18 @@
             syncAuthUI();
             applyLanguageUI();
             applyAdminUI();
-            allComics = await getAllComicsFromDB();
+allComics = await getAllComicsFromDB();
 
-// Nếu trình duyệt chưa có truyện, tự tải từ data/stories.json trên GitHub
 if (!allComics || allComics.length === 0) {
     try {
         const res = await fetch('./data/stories.json?v=' + Date.now());
-        if (res.ok) {
-            const raw = await res.json();
-            const defaultComics = Array.isArray(raw)
-                ? raw
-                  if (defaultComics.length > 0) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const raw = await res.json();
+        const defaultComics = Array.isArray(raw)
+            ? raw
+            : (raw.comics || raw.stories || raw.data || []);
+
+        if (defaultComics.length > 0) {
             allComics = defaultComics;
             for (const comic of defaultComics) {
                 try {
@@ -1774,10 +1775,10 @@ if (!allComics || allComics.length === 0) {
                 allComics = reloaded;
             }
         }
+    } catch (err) {
+        console.warn('Không tải được stories.json:', err);
+    }
+}
 
+setNavTab('all');
 
-            setNavTab('all');
-        });
-    </script>
-</body>
-</html>
