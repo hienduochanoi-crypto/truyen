@@ -1760,18 +1760,21 @@ if (!allComics || allComics.length === 0) {
             const raw = await res.json();
             const defaultComics = Array.isArray(raw)
                 ? raw
-                : (raw.comics || raw.stories || raw.data || []);
-            if (defaultComics.length > 0) {
-                allComics = defaultComics;
-                for (const comic of defaultComics) {
+                  if (defaultComics.length > 0) {
+            allComics = defaultComics;
+            for (const comic of defaultComics) {
+                try {
                     await saveComicToDB(comic);
+                } catch (e) {
+                    console.warn('Lỗi lưu 1 truyện vào DB:', comic?.id, e);
                 }
             }
+            const reloaded = await getAllComicsFromDB();
+            if (Array.isArray(reloaded) && reloaded.length > 0) {
+                allComics = reloaded;
+            }
         }
-    } catch (err) {
-        console.warn('Không tải được stories.json:', err);
-    }
-}
+
 
             setNavTab('all');
         });
