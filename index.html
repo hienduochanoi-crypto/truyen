@@ -1751,23 +1751,17 @@
             applyLanguageUI();
             applyAdminUI();
 allComics = await getAllComicsFromDB();
-
 if (!allComics || allComics.length === 0) {
-    try {
-        const res = await fetch('./data/stories.json?v=' + Date.now());
-        if (res.ok) {
-            const raw = await res.json();
-            const list = Array.isArray(raw) ? raw : (raw.comics || raw.stories || raw.data || []);
-            if (list.length > 0) allComics = list;
-        }
-    } catch (err) {
-        console.warn('Không tải được stories.json:', err);
+  try {
+    const res = await fetch('./data/stories.json?v=' + Date.now());
+    if (res.ok) {
+      const raw = await res.json();
+      const list = Array.isArray(raw) ? raw : (raw.comics || raw.stories || raw.data || []);
+      if (list.length > 0) allComics = list;
     }
+  } catch (err) {
+    console.warn('Không tải được stories.json:', err);
+  }
 }
-
-        console.warn('Không tải được stories.json:', err);
-    }
-}
-
 setNavTab('all');
 
