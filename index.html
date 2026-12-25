@@ -1755,27 +1755,16 @@ allComics = await getAllComicsFromDB();
 if (!allComics || allComics.length === 0) {
     try {
         const res = await fetch('./data/stories.json?v=' + Date.now());
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const raw = await res.json();
-        const defaultComics = Array.isArray(raw)
-            ? raw
-            : (raw.comics || raw.stories || raw.data || []);
-
-        if (defaultComics.length > 0) {
-            allComics = defaultComics;
-            for (const comic of defaultComics) {
-                try {
-                    await saveComicToDB(comic);
-                } catch (e) {
-                    console.warn('Lỗi lưu 1 truyện vào DB:', comic?.id, e);
-                }
-            }
-            const reloaded = await getAllComicsFromDB();
-            if (Array.isArray(reloaded) && reloaded.length > 0) {
-                allComics = reloaded;
-            }
+        if (res.ok) {
+            const raw = await res.json();
+            const list = Array.isArray(raw) ? raw : (raw.comics || raw.stories || raw.data || []);
+            if (list.length > 0) allComics = list;
         }
     } catch (err) {
+        console.warn('Không tải được stories.json:', err);
+    }
+}
+
         console.warn('Không tải được stories.json:', err);
     }
 }
