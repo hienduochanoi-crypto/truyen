@@ -1868,7 +1868,21 @@ await reloadComics();
 setNavTab('all');
   await syncPublished();
   if (currentView === 'home') renderHome();
-});
+});function deleteChapterAt(idx) {
+    if (!currentComic || !Array.isArray(currentComic.chapters)) return;
+    const ch = currentComic.chapters[idx];
+    if (!ch) return;
+    openConfirm('Xóa chương', `Xóa "${ch.title || `Chương ${idx + 1}`}"?`, async () => {
+        currentComic.chapters.splice(idx, 1);
+        await saveComicToDB(currentComic);
+        allComics = await getAllComicsFromDB();
+        if (currentChapterIndex >= currentComic.chapters.length) {
+            currentChapterIndex = Math.max(0, currentComic.chapters.length - 1);
+        }
+        renderDetail();
+        showToast('Đã xóa chương.');
+    });
+}
 
     </script>
 </body>
