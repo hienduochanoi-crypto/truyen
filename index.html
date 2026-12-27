@@ -1514,11 +1514,17 @@
             </div>`;
 
             const chapList = document.getElementById('chapters-list');
+            const canAdmin = isAdminUnlocked();
             chapList.innerHTML = (c.chapters || []).length
-                ? c.chapters.map((ch, idx) => `<button type="button" onclick="openReader(${idx})" class="p-3 rounded-2xl bg-cream dark:bg-night border border-lineSoft dark:border-nightLine text-left text-sm font-bold hover:border-mint flex items-center justify-between">
-                    <span class="truncate">${escapeHTML(ch.title || `Chương ${idx + 1}`)}</span>
-                    ${ch.audio ? '<span class="text-xs ml-2">🎵</span>' : ''}
-                </button>`).join('')
+                ? c.chapters.map((ch, idx) => `
+                    <div class="p-3 rounded-2xl bg-cream dark:bg-night border border-lineSoft dark:border-nightLine flex items-center justify-between gap-2">
+                        <button type="button" onclick="openReader(${idx})" class="flex-1 text-left text-sm font-bold hover:text-mint truncate">
+                            ${escapeHTML(ch.title || `Chương ${idx + 1}`)}
+                            ${ch.audio ? '<span class="text-xs ml-1">🎵</span>' : ''}
+                        </button>
+                        ${canAdmin ? `<button type="button" onclick="deleteChapterAt(${idx})" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 text-xs font-bold shrink-0">🗑️ Xóa</button>` : ''}
+                    </div>
+                `).join('')
                 : `<p class="text-xs text-woodSoft dark:text-nightSoft">Chưa có chương nào.</p>`;
 
             renderCommentsList('comic-comments-list', c.comments || []);
