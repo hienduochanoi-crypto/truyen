@@ -1872,7 +1872,7 @@
             applyAdminUI();
 await reloadComics();
 setNavTab('all');
-  await syncPublished();
+ / await syncPublished();
   if (currentView === 'home') renderHome();
 });function deleteChapterAt(idx) {
     if (!currentComic || !Array.isArray(currentComic.chapters)) return;
@@ -1888,6 +1888,55 @@ setNavTab('all');
         renderDetail();
         showToast('Đã xóa chương.');
     });
+}
+const SUPABASE_URL = 'https://obbgxidbnjokwtqhkzne.supabase.co';
+const SUPABASE_ANON_KEY = 'DÁN_PUBLISHABLE_KEY_CỦA_BẠN_VÀO_ĐÂY';
+
+function sbHeaders() {
+  return {
+    'Content-Type': 'application/json',
+    'apikey': SUPABASE_ANON_KEY,
+    'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+    'Prefer': 'resolution=merge-duplicates,return=representation'
+  };
+}
+
+async function getAllComicsFromDB() {
+  const res = await fetch(
+    `${SUPABASE_URL}/rest/v1/stories?select=id,hidden,data&order=updated_at.desc`,
+    { headers: sbHeaders() }
+  );
+  if (!res.ok) throw new Error('Không tải được danh sách truyện từ Supabase');
+  const rows = await res.json();
+  return rows.map(r => ({
+    ...r.data,
+    id: r.data?.id || r.id,
+    hidden: typeof r.data?.hidden === 'boolean' ? r.data.hidden : Boolean(r.hidden)
+  }));
+}
+
+async function saveComicToDB(comic) {
+  if (!comic || !comic.id) return;
+  const payload = [{
+    id: String(comic.id),
+    hidden: Boolean(comic.hidden),
+    data: comic,
+    updated_at: new Date().toISOString()
+  }];
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/stories?on_conflict=id`, {
+    method: 'POST',
+    headers: sbHeaders(),
+    body: JSON.stringify(payload)
+  });
+  if (!res.ok) throw new Error('Không lưu được truyện lên Supabase');
+}
+
+async function deleteComicFromDB(id) {
+  const res = await fetch(
+    `${SUPABASE_URL}/rest/v1/stories?id=eq.${encodeURIComponent(String(id))}`,
+    { method: 'DELETE', headers: sbHeaders() }
+  );
+  if (!res.ok) throw new Error('Không xóa được truyện trên Supabase');
 }
 
     </script>
