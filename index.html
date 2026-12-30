@@ -1475,15 +1475,15 @@
                 currentComic.views = (currentComic.views || 0) + 1;
 
     // 1. Lưu lịch sử đọc & MỞ TRANG ĐỌC NGAY LẬP TỨC (không đợi Supabase)
-    const hist = JSON.parse(safeStorageGet('culture_history') || '[]').filter(...); // giữ nguyên dòng 1477 của bạn
-    hist.unshift(id);
-    safeStorageSet('culture_history', JSON.stringify(hist.slice(0, 20)));
-    navigateTo('detail');
+const hist = JSON.parse(safeStorageGet('culture_history') || '[]').filter(h => h !== id);
+hist.unshift(id);
+safeStorageSet('culture_history', JSON.stringify(hist.slice(0, 20)));
+navigateTo('detail');
 
-    // 2. Đồng bộ lượt xem chạy ngầm (nếu lỗi 500 cũng không làm đơ giao diện)
-    saveComicToDB(currentComic).catch(err => {
-        console.warn('Tạm hoãn đồng bộ lượt xem:', err);
-    });
+// Tạm tắt đồng bộ lượt xem để tránh bắn request 500 làm đơ mạng
+// saveComicToDB(currentComic).catch(err => {
+//     console.warn('Tạm hoãn đồng bộ lượt xem:', err);
+// });
         }
 
         function renderDetail() {
